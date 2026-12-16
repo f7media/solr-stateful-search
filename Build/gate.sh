@@ -160,17 +160,24 @@ check_smoke() {
     npm run smoke --silent >/dev/null || { echo "smoke scenarios failed, see Build/reports/smoke.md"; return 1; }
 }
 
-# The TER artefact (tailor dry run): builds the zip, allows only the extension's own files at its
-# top level, and requires the ones an installable extension cannot do without.
+# The TER artefact: tailor packs an export of HEAD, so the archive holds what composer's dist holds
+# (`.gitattributes` export-ignore decides) and nothing from the working directory, such as the
+# local dev instance. Uncommitted changes are not in it. Allows only the extension's own files at
+# the top level and requires the ones an installable extension cannot do without. Leaves the zip
+# in place when PACKAGE_KEEP is set; the publish workflow uploads exactly that file.
 check_package() {
     local required=(Classes Configuration Resources composer.json ext_emconf.php ext_localconf.php ext_tables.sql LICENSE)
     local allowed='^(Classes|Configuration|Documentation|Resources|composer\.json|ext_emconf\.php|ext_localconf\.php|ext_tables\.sql|ext_conf_template\.txt|LICENSE|README\.md|CHANGELOG\.md|UPGRADING\.md)$'
-    local zip entries unexpected version
+    local zip entries unexpected version export=.Build/package-export
     version="$(sed -n "s/.*'version' => '\([^']*\)'.*/\1/p" ext_emconf.php)"
-    run TYPO3_EXCLUDE_FROM_PACKAGING=Build/tailor-exclude.php .Build/bin/tailor create-artefact "$version" solr_stateful_search >/dev/null || return 1
+    rm -rf "$export" tailor-version-artefact
+    mkdir -p "$export"
+    git archive HEAD | tar -x -C "$export"
+    run .Build/bin/tailor create-artefact --path="$export" "$version" solr_stateful_search >/dev/null
+    rm -rf "$export"
     zip="tailor-version-artefact/solr_stateful_search_${version}.zip"
     entries="$(unzip -Z1 "$zip" | cut -d/ -f1 | sort -u)"
-    rm -rf tailor-version-artefact
+    [[ -n "${PACKAGE_KEEP:-}" ]] || rm -rf tailor-version-artefact
     local name
     for name in "${required[@]}"; do
         grep -qx "$name" <<<"$entries" || { echo "the TER artefact is missing $name"; return 1; }

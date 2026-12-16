@@ -36,14 +36,16 @@ jobs:
           tools: composer:v2
           coverage: none
 
-      - name: Check the artefact
+      - name: Build and check the artefact
+        env:
+          PACKAGE_KEEP: '1'
         run: Build/gate.sh composer package
 
       - name: Publish to TER
         env:
           TYPO3_API_TOKEN: ${{ secrets.TYPO3_API_TOKEN }}
-          TYPO3_EXCLUDE_FROM_PACKAGING: Build/tailor-exclude.php
         run: |
           comment="$(git tag -l "$VERSION" --format '%(contents)')"
           [[ -n "${comment// }" ]] || comment="Released version $VERSION"
-          .Build/bin/tailor ter:publish --comment "$comment" "$VERSION" solr_stateful_search
+          .Build/bin/tailor ter:publish --comment "$comment" \
+            --artefact "tailor-version-artefact/solr_stateful_search_$VERSION.zip" "$VERSION" solr_stateful_search
