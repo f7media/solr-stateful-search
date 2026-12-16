@@ -1,0 +1,6 @@
+name: f7media/latch-fixture
+label: 'LATCH dev fixture - Gutenberg catalogue search'
+dependencies:
+  - apache-solr-for-typo3/solr
+  - apache-solr-for-typo3/solr-stylesheets
+  - typo3/fluid-styled-content

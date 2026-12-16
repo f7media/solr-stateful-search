@@ -1,0 +1,38 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      xmlns:s="http://typo3.org/ns/ApacheSolrForTypo3/Solr/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Grouped results (`plugin.tx_solr.search.grouping`), as EXT:solr 14's Results template renders
+    them: one heading per group, one list per group value. Vendor comments out the per-group
+    pagination *markup* but not the ViewHelper call, which renders it regardless (see
+    `Templates/ViewHelpers/GroupItemPaginate/Index.html`'s docblock): `GroupItemPaginateViewHelper`
+    always builds the pagination HTML, and only inserts it into its own output when
+    `configuration.insertAbove`/`insertBelow` are true — which default to true. Calling it the way
+    vendor's commented-out block does, without overriding that configuration, would silently splice
+    vendor's `tx_solr[groupPage]` GET links back into the page. This override passes
+    `insertAbove`/`insertBelow` as `0` explicitly, so the pagination string is computed and
+    discarded, never reaching the response. A group shows its first page of documents; a visitor
+    narrows further with facets.
+</f:comment>
+
+<f:section name="Groups">
+    <f:for each="{resultSet.searchresults.groups}" as="group">
+        <section class="latch-result-group">
+            <h2>{group.groupname}</h2>
+            <f:for each="{group.groupitems}" as="groupItem">
+                <h3 class="h6">{groupItem.groupValue} <span class="text-muted">({groupItem.allResultCount})</span></h3>
+                <s:groupItemPaginate groupItem="{groupItem}" resultSet="{resultSet}" configuration="{insertAbove: 0, insertBelow: 0, maximumNumberOfLinks: 10}">
+                    <ol start="{pagination.resultCountStart}" class="results-list list-group">
+                        <f:for each="{documents}" as="document">
+                            <f:render partial="Result/Document" section="Document" arguments="{resultSet: resultSet, document: document}"/>
+                        </f:for>
+                    </ol>
+                </s:groupItemPaginate>
+            </f:for>
+        </section>
+    </f:for>
+</f:section>
+
+</html>

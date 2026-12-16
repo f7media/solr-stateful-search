@@ -1,0 +1,33 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      xmlns:latch="http://typo3.org/ns/F7Media/SolrStatefulSearch/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Overrides EXT:solr's Split layout: the same container and grid classes as vendor EXT:solr 14,
+    plus the hooks the client module keys on.
+
+    `data-latch-root` marks the search as this extension's; the client binds to it and nothing else,
+    so two result plugins on one page never interfere. `data-latch-region` marks what the client
+    swaps after a request: every region is found by name in the returned document, so a site can
+    move them around its own layout without touching the script. The localised strings the client
+    needs travel as data attributes: it has no access to TYPO3's XLF files, and hardcoding one
+    language in JavaScript would break the others.
+
+    Assets are registered here, only on pages this extension renders.
+</f:comment>
+
+<latch:assets/>
+<div class="tx_solr container" data-latch-root="{latch:pluginId()}"
+     data-latch-loading="{f:translate(key: 'results.loading', extensionName: 'SolrStatefulSearch')}">
+    <div class="row">
+        <f:if condition="{settings.disableFacets} != 1">
+            <div class="col-md-3" data-latch-region="facets"><f:render section="extra"/></div>
+        </f:if>
+        <div class="{f:if(condition: '{settings.disableFacets} != 1', then: 'col-md-9', else: 'col-md-12')}" data-latch-region="results">
+            <f:render section="content"/>
+        </div>
+    </div>
+</div>
+
+</html>

@@ -1,0 +1,40 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Spellchecking suggestions, as EXT:solr 14's Results template offers them (collations first,
+    single-term suggestions otherwise), but as forms: a suggestion is a new search, and as an
+    `<a href>` it would be exactly the kind of crawlable query URL this extension removes. Each
+    form keeps filters and sorting, and posts the suggested query in its own button.
+</f:comment>
+
+<f:section name="DidYouMean">
+    <f:if condition="{resultSet.hasSpellCheckingCollations} || {resultSet.hasSpellCheckingSuggestions}">
+        <span class="latch-didyoumean">
+            <f:translate key="didYouMean" extensionName="solr">Did you mean</f:translate>
+            <f:if condition="{resultSet.hasSpellCheckingCollations}">
+                <f:then>
+                    <f:for each="{resultSet.spellCheckingCollations}" as="collation">
+                        <f:render section="Suggestion" arguments="{query: collation, state: state, ns: ns}"/>
+                    </f:for>
+                </f:then>
+                <f:else>
+                    <f:for each="{resultSet.spellCheckingSuggestions}" as="suggestion">
+                        <f:render section="Suggestion" arguments="{query: suggestion.fullQuery, state: state, ns: ns}"/>
+                    </f:for>
+                </f:else>
+            </f:if>
+            ?
+        </span>
+    </f:if>
+</f:section>
+
+<f:section name="Suggestion">
+    <form method="post" class="latch-didyoumean-form d-inline" data-latch-search="1">
+        <f:render partial="Latch/State" arguments="{state: state, ns: ns, excludeQ: 1}"/>
+        <button type="submit" name="{ns}[q]" value="{query}" class="btn btn-link p-0 align-baseline">{query}</button>
+    </form>
+</f:section>
+
+</html>

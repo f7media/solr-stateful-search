@@ -1,0 +1,44 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+    xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+    xmlns:s="http://typo3.org/ns/ApacheSolrForTypo3/Solr/ViewHelpers"
+    data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Overrides EXT:solr's Result/Document partial.
+
+    The wrapper element is `<li>` rather than `<div>`, because Templates/Search/Results.html
+    renders the list as a real `<ol>`. The content inside is EXT:solr 14's own, unchanged, so a
+    site's existing result styling keeps applying. Sites with typed result markup override this
+    partial from a higher rootPath index.
+
+    Kept deliberately: `data-document-score` / `-id` / `-url`, which are EXT:solr's own hooks.
+</f:comment>
+
+<f:section name="Document">
+    <li class="list-group-item search-result results-entry{f:if(condition:document.isElevated, then: ' results-elevated')}"
+        data-document-score="{document.score}" data-document-id="{document.id}" data-document-url="{document.url}">
+        <f:if condition="{document.isElevated}">
+            <div class="results-elevated-label"><f:translate key="sponsored" extensionName="solr"/></div>
+        </f:if>
+
+        <div class="row">
+            <div class="col-md-10">
+                <h3 class="results-topic"><a href="{s:uri.result.addSearchWordList(url:document.url, searchWords:resultSet.usedQuery.query)}">{document.title}</a></h3>
+            </div>
+            <div class="col-md-2">
+                <f:render partial="Result/RelevanceBar" section="RelevanceBar" arguments="{resultSet:resultSet, document:document}" />
+            </div>
+        </div>
+
+        <div class="results-teaser">
+            <p class="result-content">{s:document.highlightResult(resultSet:resultSet, document:document, fieldName:'content')}</p>
+
+            <f:variable name="documentScoreAnalyze"><f:render partial="Debug/Explain" section="Explain" arguments="{document: document, resultSet: resultSet}" /></f:variable>
+            <f:if condition="{documentScoreAnalyze}">
+                <div class="query-debug alert alert-info" role="alert"><f:format.raw>{documentScoreAnalyze}</f:format.raw></div>
+            </f:if>
+        </div>
+    </li>
+</f:section>
+
+</html>

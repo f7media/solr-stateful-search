@@ -1,0 +1,46 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    The hidden search state every form of this extension posts along with its own control.
+
+    Arguments:
+      state        the latch:searchState array (resolved once per render)
+      ns           the plugin namespace, EXT:solr's `tx_solr` (the only one the extension renders under)
+      excludeFacet a facet name whose values the form expresses itself (its checkboxes)
+      excludeFlat  one `facet:value` to leave out (a remove chip)
+      excludeQ     1 when the form carries its own `q` (the search box)
+      excludeSort  1 when the form carries its own `sort` (the sorting form)
+      excludeFilters 1 to carry no filters at all (a new query resets them)
+
+    Why the state travels as hidden `tx_solr[filter][]` inputs: with JavaScript off nothing of
+    ours runs, so the POST has to be one the *vendor* SearchController already understands. It
+    does: `$this->request->getArguments()` is Extbase's plugin-namespace accessor and merges query
+    params with the parsed body, so a plain form POST applies filters exactly as a GET link would.
+    `latch_plugin` names the plugin instance that rendered the form; the server verifies it against
+    the page before it selects that plugin's configuration.
+
+    `page` is deliberately not carried: changing a filter or the sorting must return to page 1,
+    otherwise a narrower result set can land the visitor on a page that no longer exists.
+</f:comment>
+
+<input type="hidden" name="latch_plugin" value="{state.pluginId}"/>
+
+<f:if condition="{state.q} && {excludeQ} != 1">
+    <input type="hidden" name="{ns}[q]" value="{state.q}"/>
+</f:if>
+
+<f:if condition="{state.sort} && {excludeSort} != 1">
+    <input type="hidden" name="{ns}[sort]" value="{state.sort}"/>
+</f:if>
+
+<f:if condition="{excludeFilters} != 1">
+    <f:for each="{state.activeFilters}" as="filter">
+        <f:if condition="{filter.facet} != {excludeFacet} && {filter.flat} != {excludeFlat}">
+            <input type="hidden" name="{ns}[filter][]" value="{filter.flat}"/>
+        </f:if>
+    </f:for>
+</f:if>
+
+</html>

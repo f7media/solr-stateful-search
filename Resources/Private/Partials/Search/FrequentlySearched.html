@@ -1,0 +1,47 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      xmlns:s="http://typo3.org/ns/ApacheSolrForTypo3/Solr/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Overrides EXT:solr 14's Partials/Search/FrequentlySearched.html. Same reasoning as
+    Search/LastSearches.html: vendor's `tx_solr[q]=...` link is the one deep link this extension
+    keeps on purpose, but on the results page a `state` is already at hand, so the link becomes a
+    small POST form there for consistency with every other control on that page. The standalone
+    `Templates/Search/FrequentlySearched.html` (no result set, so no `state`) keeps vendor's GET
+    link as the fallback branch below.
+</f:comment>
+
+<f:section name="FrequentlySearched">
+    <s:frequentlySearched>
+        <f:if condition="{frequentSearches}">
+            <div id="tx-solr-frequent-searches" class="secondaryContentSection card">
+                <div class="card-header">
+                    <f:translate key="frequentSearches" extensionName="solr">Frequently searched</f:translate>
+                </div>
+
+                <ul class="list-group list-group-flush" id="frequendSearches">
+                    <f:for each="{frequentSearches}" as="searchedForInfo">
+                        <li class="list-group-item {searchedForInfo.class}">
+                            <f:if condition="{state}">
+                                <f:then>
+                                    <form method="post" class="latch-frequentsearch-form d-inline" data-latch-search="1">
+                                        <f:render partial="Latch/State" arguments="{state: state, ns: ns, excludeQ: 1, excludeFilters: 1}"/>
+                                        <button type="submit" name="{ns}[q]" value="{searchedForInfo.q}" class="btn btn-link p-0 align-baseline">
+                                            <f:format.htmlentities>{searchedForInfo.q}</f:format.htmlentities>
+                                        </button>
+                                    </form>
+                                </f:then>
+                                <f:else>
+                                    <a href="{s:uri.search.startNewSearch(queryString: searchedForInfo.q)}"><f:format.htmlentities>{searchedForInfo.q}</f:format.htmlentities></a>
+                                </f:else>
+                            </f:if>
+                        </li>
+                    </f:for>
+                </ul>
+            </div>
+        </f:if>
+    </s:frequentlySearched>
+</f:section>
+
+</html>

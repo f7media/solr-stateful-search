@@ -1,0 +1,18 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Overrides EXT:solr 14's Templates/Search/SolrNotAvailable.html so the name resolves at this
+    rootPath too. Copied verbatim: a static unavailability message, no link, no search state, using
+    our own Fullwidth layout override so it never falls through to a vendor layout that loads
+    vendor scripts.
+</f:comment>
+
+<f:layout name="Fullwidth"/>
+
+<f:section name="content">
+    <f:translate key="LLL:EXT:solr/Resources/Private/Language/locallang.xlf:searchUnavailable"/>
+</f:section>
+
+</html>

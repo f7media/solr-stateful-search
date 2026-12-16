@@ -1,0 +1,21 @@
+{
+  "name": "solr-stateful-search-build",
+  "private": true,
+  "description": "Build and check tooling for solr_stateful_search. Not part of the extension package.",
+  "type": "module",
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "lint": "eslint .",
+    "size": "node scripts/size.mjs",
+    "a11y": "node a11y/axe.mjs",
+    "smoke": "node smoke/smoke.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.30.0",
+    "axe-core": "^4.10.3",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.30.0",
+    "globals": "^16.0.0",
+    "puppeteer-core": "^24.10.0"
+  }
+}

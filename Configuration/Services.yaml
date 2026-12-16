@@ -1,0 +1,15 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  F7Media\SolrStatefulSearch\:
+    resource: '../Classes/*'
+
+  # Memoises range bounds for one render; never shared across requests.
+  F7Media\SolrStatefulSearch\Search\FieldStatsService:
+    shared: false
+
+  F7Media\SolrStatefulSearch\Security\EncryptionKeyProviderInterface:
+    alias: F7Media\SolrStatefulSearch\Security\EncryptionKeyProvider

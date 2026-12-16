@@ -1,0 +1,7 @@
+"pages"
+,"uid","pid","title","slug","doktype","is_siteroot"
+,1,0,"Root","/",1,1
+,2,1,"Search","/search",1,0
+"tt_content"
+,"uid","pid","CType","colPos","header"
+,1,2,"solr_pi_results",0,"Search"

@@ -1,0 +1,8 @@
+# Only name, label, dependencies and optionalDependencies are valid here
+# (TYPO3\CMS\Core\Site\Set\SetDefinition). An unknown property invalidates the whole Set,
+# and a site depending on an invalid Set answers 500 on every frontend request while CLI
+# commands keep working.
+name: f7media/solr-stateful-search
+label: Solr Stateful Search
+dependencies:
+  - apache-solr-for-typo3/solr

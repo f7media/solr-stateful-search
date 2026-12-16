@@ -1,0 +1,44 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Overrides EXT:solr 14's Result/Sorting partial. Vendor renders a dropdown of `<a href>` links,
+    one crawlable URL per sort option; here it is one form with a select and a submit, carrying
+    the rest of the state. The option values are EXT:solr's own `<name> <direction>` sort strings;
+    the reset option posts an empty sort, which EXT:solr reads as "no sorting".
+
+    The submit stays visible without JavaScript (the client submits on change and may hide it).
+</f:comment>
+
+<f:section name="Sorting">
+    <f:variable name="selectId">latch-{state.pluginId}-sorting</f:variable>
+    <div id="tx-solr-sorting" class="secondaryContentSection">
+        <form method="post" class="latch-sorting-form" data-latch-sorting="1">
+            <f:render partial="Latch/State" arguments="{state: state, ns: ns, excludeSort: 1}"/>
+            <div class="input-group">
+                <label class="input-group-text" for="{selectId}">
+                    <f:translate key="sorting_sortBy" extensionName="solr">Sorting</f:translate>
+                </label>
+                <select name="{ns}[sort]" id="{selectId}" class="form-select" data-latch-autosubmit="1">
+                    <f:for each="{resultSet.sortings}" as="sorting">
+                        <f:if condition="{sorting.isResetOption}">
+                            <f:then>
+                                <option value="" {f:if(condition: sorting.selected, then: 'selected="selected"')}>{sorting.label}</option>
+                            </f:then>
+                            <f:else>
+                                <option value="{sorting.name} asc" {f:if(condition: '{sorting.selected} && {sorting.isAscDirection}', then: 'selected="selected"')}>{sorting.label} ↑</option>
+                                <option value="{sorting.name} desc" {f:if(condition: '{sorting.selected} && !{sorting.isAscDirection}', then: 'selected="selected"')}>{sorting.label} ↓</option>
+                            </f:else>
+                        </f:if>
+                    </f:for>
+                </select>
+                <button type="submit" class="btn btn-secondary latch-apply">
+                    <f:translate key="sorting.apply" extensionName="SolrStatefulSearch">Sort</f:translate>
+                </button>
+            </div>
+        </form>
+    </div>
+</f:section>
+
+</html>

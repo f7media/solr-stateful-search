@@ -1,0 +1,121 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    The shared body of every option-based facet, so every option `partialName` renders the same
+    controls: a POST form with one checkbox (multi-select) or radio (single-select) per option.
+
+    Arguments:
+      facet, state, ns, settings   as passed down from Result/Facets
+      inputType                    'checkbox' or 'radio'
+      filterBox                    1 to render the client-side "filter the options shown" box
+      facetType                    value for data-latch-facet-type ('options', 'single', 'toggle')
+      options                      the options to render (defaults to facet.options); the
+                                   prefix-grouped partial passes one group at a time
+
+    ## Why all option partials go through here
+
+    An option `partialName` this extension does not override falls through to vendor, which emits
+    `<a href>` facet links: setting `partialName = OptionsToggle` on one facet would silently reopen
+    the crawlable link graph there. Routing every variant through one body makes that impossible by
+    construction rather than by remembering.
+
+    ## Semantics
+
+    - `fieldset`/`legend`: a screen reader announces the group name with each option. The visible
+      name is the `<summary>`, so the legend is visually hidden.
+    - The document count is inside the label, so it is read with the option. Its badge is
+      Bootstrap's `text-bg-secondary`, not vendor's `bg-info`: white on cyan fails WCAG contrast.
+    - Ids carry the plugin uid: two result plugins on one page must not share ids.
+
+    ## "Show more" without JavaScript
+
+    Solr returns up to `search.faceting.limit` options; the first `settings.faceting.limit` are
+    shown. The rest go into a nested native `<details>`, which a visitor opens without any script.
+    Checked options beyond the limit stay inside it, but the nested disclosure opens when one of
+    them is selected, so no selected value is ever hidden.
+
+    ## Applying
+
+    The submit button commits the choice with JavaScript off. With the module running, a change
+    submits at once and the client may hide the button.
+</f:comment>
+
+<f:variable name="displayLimit">{f:if(condition: '{settings.faceting.limit}', then: '{settings.faceting.limit}', else: 10)}</f:variable>
+<f:variable name="optionList">{f:if(condition: options, then: options, else: facet.options)}</f:variable>
+<f:variable name="idPrefix">latch-{state.pluginId}-{facet.name}</f:variable>
+
+<form method="post" class="latch-facet-form" data-latch-facet="{facet.name}" data-latch-facet-type="{facetType}">
+    <f:render partial="Latch/State" arguments="{state: state, ns: ns, excludeFacet: facet.name}"/>
+    <fieldset>
+        <legend class="latch-visually-hidden">{facet.label}</legend>
+
+        <f:if condition="{filterBox}">
+            <div class="latch-filter-row mb-2">
+                <label class="latch-visually-hidden" for="{idPrefix}-filter">
+                    {facet.label}: <f:translate key="facet.filterPlaceholder" extensionName="SolrStatefulSearch">Filter the options shown</f:translate>
+                </label>
+                <f:comment>
+                    Narrows the options already rendered, which is what the placeholder says: Solr
+                    returned at most `search.faceting.limit` of them, so a value outside that set is
+                    not found here. Searching the whole value set would need a server round trip.
+                </f:comment>
+                <input type="search" class="form-control form-control-sm facet-filter-box" id="{idPrefix}-filter"
+                       autocomplete="off" data-latch-filter-box="{facet.name}" hidden="hidden"
+                       placeholder="{f:translate(key: 'facet.filterPlaceholder', extensionName: 'SolrStatefulSearch')}"/>
+            </div>
+        </f:if>
+
+        <f:variable name="beyondSelected">0</f:variable>
+        <f:for each="{optionList}" as="option" iteration="iteration">
+            <f:if condition="!({iteration.index} < {displayLimit}) && {option.selected}">
+                <f:variable name="beyondSelected">1</f:variable>
+            </f:if>
+        </f:for>
+
+        <ul class="list-group list-group-flush facet-option-list facet-type-options" data-facet-name="{facet.name}">
+            <f:for each="{optionList}" as="option" iteration="iteration">
+                <f:if condition="{iteration.index} < {displayLimit}">
+                    <f:render section="Option" arguments="{_all}"/>
+                </f:if>
+            </f:for>
+            <f:if condition="{optionList -> f:count()} > {displayLimit}">
+                <li class="list-group-item latch-more">
+                    <details {f:if(condition: '{beyondSelected} == 1', then: 'open="open"')}>
+                        <summary class="tx-solr-facet-show-all">
+                            <f:translate key="faceting_showMore" extensionName="solr">Show more</f:translate>
+                        </summary>
+                        <ul class="list-group list-group-flush facet-option-list">
+                            <f:for each="{optionList}" as="option" iteration="iteration">
+                                <f:if condition="!({iteration.index} < {displayLimit})">
+                                    <f:render section="Option" arguments="{_all}"/>
+                                </f:if>
+                            </f:for>
+                        </ul>
+                    </details>
+                </li>
+            </f:if>
+        </ul>
+    </fieldset>
+    <div class="latch-apply-row mt-2">
+        <button type="submit" class="btn btn-secondary btn-sm latch-apply">
+            <f:translate key="facet.apply" extensionName="SolrStatefulSearch">Apply filters</f:translate>
+        </button>
+    </div>
+</form>
+
+<f:section name="Option">
+    <f:variable name="optionId">{idPrefix}-{iteration.index}</f:variable>
+    <li class="list-group-item facet-option" data-facet-item-value="{option.value}">
+        <input type="{inputType}" class="form-check-input me-1" id="{optionId}"
+               name="{ns}[filter][]" value="{facet.name}:{option.uriValue}"
+               {f:if(condition: option.selected, then: 'checked="checked"')}/>
+        <label class="form-check-label facet d-inline-flex justify-content-between gap-2" for="{optionId}">
+            <span class="facet-option-label">{option.label}</span>
+            <span class="facet-result-count badge text-bg-secondary">{option.documentCount}</span>
+        </label>
+    </li>
+</f:section>
+
+</html>

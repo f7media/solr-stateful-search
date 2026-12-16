@@ -1,0 +1,35 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    "Link to this search": stores the current state as a permalink and hands out its URL. Rendered
+    only when permalinks are enabled (`settings.permalinks.enable`).
+
+    Without JavaScript the form posts `latch_action=permalink` and the server answers with a redirect
+    to the permalink, so the address bar then holds the shareable link. With the client, the same
+    POST returns the URL as JSON, shown in place with a copy button.
+</f:comment>
+
+<f:section name="Share">
+    <f:variable name="outputId">latch-{state.pluginId}-share-url</f:variable>
+    <form method="post" class="latch-share-form" data-latch-share="1">
+        <f:render partial="Latch/State" arguments="{state: state, ns: ns}"/>
+        <input type="hidden" name="latch_action" value="permalink"/>
+        <button type="submit" class="btn btn-outline-secondary btn-sm">
+            <f:translate key="share.create" extensionName="SolrStatefulSearch">Link to this search</f:translate>
+        </button>
+        <span class="latch-share-result" data-latch-share-result="1" hidden="hidden">
+            <label class="latch-visually-hidden" for="{outputId}">
+                <f:translate key="share.label" extensionName="SolrStatefulSearch">Link to this search</f:translate>
+            </label>
+            <input type="url" class="form-control form-control-sm" id="{outputId}" readonly="readonly" data-latch-share-url="1"/>
+            <button type="button" class="btn btn-secondary btn-sm" data-latch-share-copy="1"
+                    data-latch-copied="{f:translate(key: 'share.copied', extensionName: 'SolrStatefulSearch')}">
+                <f:translate key="share.copy" extensionName="SolrStatefulSearch">Copy</f:translate>
+            </button>
+        </span>
+    </form>
+</f:section>
+
+</html>

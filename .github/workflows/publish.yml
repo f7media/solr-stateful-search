@@ -1,0 +1,49 @@
+# Publishes a version tag to the TYPO3 Extension Repository. The message of the annotated tag
+# becomes the upload comment. Needs the repository secret TYPO3_API_TOKEN (scopes
+# extension:read,extension:write).
+name: Publish
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+
+jobs:
+  publish:
+    name: Publish to TER
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # checkout stores an annotated tag as a plain ref; fetch it again to get its message.
+      - name: Fetch the tag
+        run: git fetch --force origin "refs/tags/$VERSION:refs/tags/$VERSION"
+
+      - name: Check that the tag matches ext_emconf.php
+        run: |
+          emconf="$(sed -n "s/.*'version' => '\([^']*\)'.*/\1/p" ext_emconf.php)"
+          if [[ "$emconf" != "$VERSION" ]]; then
+            echo "tag $VERSION, but ext_emconf.php says $emconf"
+            exit 1
+          fi
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, mbstring, openssl, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Check the artefact
+        run: Build/gate.sh composer package
+
+      - name: Publish to TER
+        env:
+          TYPO3_API_TOKEN: ${{ secrets.TYPO3_API_TOKEN }}
+          TYPO3_EXCLUDE_FROM_PACKAGING: Build/tailor-exclude.php
+        run: |
+          comment="$(git tag -l "$VERSION" --format '%(contents)')"
+          [[ -n "${comment// }" ]] || comment="Released version $VERSION"
+          .Build/bin/tailor ter:publish --comment "$comment" "$VERSION" solr_stateful_search

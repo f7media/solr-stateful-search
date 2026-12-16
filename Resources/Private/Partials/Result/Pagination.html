@@ -1,0 +1,92 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      xmlns:latch="http://typo3.org/ns/F7Media/SolrStatefulSearch/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Pagination, as POST submits instead of links.
+
+    ## Why this needs converting too
+
+    Vendor EXT:solr emits four `<a href="{s:uri.paginate.resultPage(...)}">` links per render —
+    every one a distinct crawlable `tx_solr[page]=N` URL. The parameters are cHash-exempt and the
+    results plugin is a USER_INT, so every one of them is a live Solr query and plugin render.
+    Converting the facets while leaving pagination would have left the link graph open.
+
+    Structure and classes are kept verbatim from vendor so `.solr-pagination .pagination` keeps
+    matching whatever downstream styling and scripting expects it.
+
+    `<button name="tx_solr[page]" value="N">` is what a page link becomes. `page` is submitted
+    by the button itself rather than by a hidden input, so exactly one page number is ever in
+    the body: whichever button was pressed.
+
+    `aria-current="page"` marks the active page; vendor conveyed that with a class alone.
+</f:comment>
+
+<f:section name="Pagination">
+
+    <f:comment>
+        The template renders this partial twice, above and below the results. Two landmarks with the
+        same accessible name is an axe `landmark-unique` failure — a screen reader's landmark list
+        shows two identical "Seiten der Suchergebnisse" entries with no way to tell them apart. So the
+        caller passes `position` and each gets a distinct label. Falls back to the plain label if a
+        caller omits it, rather than rendering an unlabelled landmark.
+    </f:comment>
+    <f:variable name="navLabel">
+        <f:switch expression="{position}">
+            <f:case value="top"><f:translate key="pagination.label.top" extensionName="SolrStatefulSearch"/></f:case>
+            <f:case value="bottom"><f:translate key="pagination.label.bottom" extensionName="SolrStatefulSearch"/></f:case>
+            <f:defaultCase><f:translate key="pagination.label" extensionName="SolrStatefulSearch"/></f:defaultCase>
+        </f:switch>
+    </f:variable>
+
+    <nav class="solr-pagination" aria-label="{navLabel -> f:format.trim()}">
+        <form method="post" class="latch-pagination-form" data-latch-pagination="1">
+            <f:render partial="Latch/State" arguments="{state: state, ns: ns}"/>
+
+            <ul class="pagination">
+                <f:if condition="{pagination.previousPageNumber}">
+                    <li class="page-item">
+                        <button type="submit" class="page-link latch-page" name="{ns}[page]"
+                                value="{pagination.previousPageNumber}"
+                                aria-label="{f:translate(key: 'pagination.previous', extensionName: 'SolrStatefulSearch')}">&laquo;</button>
+                    </li>
+                </f:if>
+
+                <f:if condition="{pagination.hasLessPages}">
+                    <li class="page-item disabled" aria-hidden="true"><span class="page-link">…</span></li>
+                </f:if>
+
+                <f:for each="{pagination.allPageNumbers}" as="page">
+                    <f:if condition="{page} == {currentPage}">
+                        <f:then>
+                            <li class="page-item active">
+                                <span class="page-link" aria-current="page">{page}</span>
+                            </li>
+                        </f:then>
+                        <f:else>
+                            <li class="page-item">
+                                <button type="submit" class="page-link latch-page" name="{ns}[page]" value="{page}"
+                                        aria-label="{f:translate(key: 'pagination.goToPage', arguments: '{0: page}', extensionName: 'SolrStatefulSearch')}">{page}</button>
+                            </li>
+                        </f:else>
+                    </f:if>
+                </f:for>
+
+                <f:if condition="{pagination.hasMorePages}">
+                    <li class="page-item disabled" aria-hidden="true"><span class="page-link">…</span></li>
+                </f:if>
+
+                <f:if condition="{pagination.nextPageNumber}">
+                    <li class="page-item">
+                        <button type="submit" class="page-link latch-page" name="{ns}[page]"
+                                value="{pagination.nextPageNumber}"
+                                aria-label="{f:translate(key: 'pagination.next', extensionName: 'SolrStatefulSearch')}">&raquo;</button>
+                    </li>
+                </f:if>
+            </ul>
+        </form>
+    </nav>
+</f:section>
+
+</html>

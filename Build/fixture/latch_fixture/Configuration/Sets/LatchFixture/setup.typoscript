@@ -1,0 +1,296 @@
+# LATCH dev fixture: indexes tx_latchfixture_book (Project Gutenberg catalogue
+# rows, see latch:fixture:import) and configures one facet of every type
+# EXT:solr 14 ships, plus sorting, per-page switching and an empty-query
+# results view. This set never depends on f7media/solr-stateful-search's own
+# site set - it must render/facet on its own so the product extension can be
+# developed and broken independently of the fixture.
+
+# -----------------------------------------------------------------------
+# Indexing: tx_latchfixture_book -> Solr "books" index queue configuration
+# -----------------------------------------------------------------------
+
+plugin.tx_solr.index {
+
+    fieldProcessingInstructions {
+        # Raw unix timestamps (int) -> ISO date strings, as the base Solr set
+        # already does for created/changed/endtime.
+        issued_dateS = timestampToUtcIsoDate
+
+        # "class/full-code" path (e.g. "E/E201") -> Solr hierarchy tokens
+        # "0-E/", "1-E/E201/", per EXT:solr's HierarchicalFaceting convention.
+        loccHierarchy_stringM = pathToHierarchy
+    }
+
+    queue {
+        books = 1
+        books {
+            type = tx_latchfixture_book
+            indexingPriority = 0
+
+            fields {
+                title = title
+                author = author_primary
+                # sortTitle/sortAuthor are NOT mapped here: the Solr schema
+                # already copyFields title->sortTitle and author->sortAuthor
+                # (see schema/copyfields); mapping them again makes the
+                # single-valued docValues field receive two values and Solr
+                # rejects the whole document ("appears more than once").
+
+                content = SOLR_CONTENT
+                content {
+                    cObject = COA
+                    cObject {
+                        10 = TEXT
+                        10 {
+                            field = subjects
+                            wrap = |. 
+                        }
+                        20 = TEXT
+                        20.field = bookshelves
+                    }
+                }
+
+                # Simplest link that indexes cleanly: back to the search page
+                # (targetPage = 0 means "current page"), carrying the book's
+                # uid as an extra GET parameter. There is no detail controller
+                # behind it, this is only meant to prove a url field indexes
+                # and round-trips through the result template.
+                url = TEXT
+                url {
+                    typolink.parameter = {$plugin.tx_solr.search.targetPage}
+                    typolink.additionalParams.cObject = TEXT
+                    typolink.additionalParams.cObject {
+                        value = &tx_latchfixture_book={field:uid}
+                        insertData = 1
+                    }
+                    typolink.useCacheHash = 1
+                    typolink.returnLast = url
+                }
+
+                type_stringS = type
+                language_stringS = language
+
+                languages_stringM = SOLR_MULTIVALUE
+                languages_stringM {
+                    field = languages
+                    separator = ,
+                }
+
+                subjects_stringM = SOLR_MULTIVALUE
+                subjects_stringM {
+                    field = subjects
+                    separator = ;
+                }
+
+                bookshelves_stringM = SOLR_MULTIVALUE
+                bookshelves_stringM {
+                    field = bookshelves
+                    separator = ;
+                }
+
+                categories_stringM = SOLR_MULTIVALUE
+                categories_stringM {
+                    field = categories
+                    separator = ;
+                }
+
+                locc_class_stringS = locc_class
+
+                # Deliberately indexed as a (single-element) multi-value field:
+                # Service::processDocument() collapses a field's processed value
+                # back to a single value whenever the field started out as a
+                # scalar, which would silently truncate pathToHierarchy's
+                # multi-level output ("0-E/", "1-E/E201/") down to just "0-E/".
+                loccHierarchy_stringM = SOLR_MULTIVALUE
+                loccHierarchy_stringM {
+                    field = locc_path
+                    separator = |
+                }
+
+                issued_intS = TEXT
+                issued_intS {
+                    field = issued
+                    strftime = %Y
+                }
+
+                issued_dateS = issued
+
+                author_birth_year_intS = author_birth_year
+            }
+        }
+    }
+}
+
+# -----------------------------------------------------------------------
+# Search: empty-query results, facets (one of every type EXT:solr ships),
+# sorting, per-page switching.
+# -----------------------------------------------------------------------
+
+plugin.tx_solr.search {
+
+    query.allowEmptyQuery = 1
+
+    initializeWithEmptyQuery = 1
+    showResultsOfInitialEmptyQuery = 1
+
+    results {
+        resultsPerPage = 10
+        # EXT:solr's default 0 renders a link for every page (195 on the full catalogue).
+        maxPaginatorLinks = 7
+        resultsPerPageSwitchOptions = 10, 25, 50
+    }
+
+    sorting = 1
+    sorting {
+        defaultOrder = asc
+        options {
+            relevance {
+                field = relevance
+                label = Relevance
+            }
+            title {
+                field = sortTitle
+                label = Title
+            }
+            issued {
+                field = issued_intS
+                label = Issued
+            }
+        }
+    }
+
+    faceting = 1
+    faceting {
+        minimumCount = 1
+        showEmptyFacets = 0
+
+        facets {
+
+            # options
+            language {
+                label = Language
+                field = language_stringS
+            }
+            type {
+                label = Type
+                field = type_stringS
+            }
+
+            # options, multi-value
+            subjects {
+                label = Subjects
+                field = subjects_stringM
+            }
+            bookshelves {
+                label = Bookshelves
+                field = bookshelves_stringM
+            }
+            categories {
+                label = Categories
+                field = categories_stringM
+            }
+
+            # options, prefix-grouped
+            author {
+                label = Author
+                field = author
+                partialName = OptionsPrefixGrouped
+            }
+
+            # queryGroup: decade the ebook was issued by Project Gutenberg
+            issuedDecade {
+                label = Issued (decade)
+                field = issued_intS
+                type = queryGroup
+                queryGroup {
+                    d1970 {
+                        query = [1970 TO 1979]
+                    }
+                    d1980 {
+                        query = [1980 TO 1989]
+                    }
+                    d1990 {
+                        query = [1990 TO 1999]
+                    }
+                    d2000 {
+                        query = [2000 TO 2009]
+                    }
+                    d2010 {
+                        query = [2010 TO 2019]
+                    }
+                    d2020 {
+                        query = [2020 TO *]
+                    }
+                }
+                renderingInstruction = CASE
+                renderingInstruction {
+                    key.field = optionValue
+
+                    default = TEXT
+                    default.field = optionValue
+
+                    d1970 = TEXT
+                    d1970.value = 1970s
+
+                    d1980 = TEXT
+                    d1980.value = 1980s
+
+                    d1990 = TEXT
+                    d1990.value = 1990s
+
+                    d2000 = TEXT
+                    d2000.value = 2000s
+
+                    d2010 = TEXT
+                    d2010.value = 2010s
+
+                    d2020 = TEXT
+                    d2020.value = 2020s
+                }
+            }
+
+            # hierarchy: LoCC class -> subclass
+            locc {
+                label = Subject classification (LoCC)
+                field = loccHierarchy_stringM
+                type = hierarchy
+            }
+
+            # dateRange
+            issuedRange {
+                label = Issued between
+                field = issued_dateS
+                type = dateRange
+                dateRange {
+                    start = NOW/YEAR-60YEARS
+                    end = NOW/YEAR+1YEAR
+                    gap = +1YEAR
+                }
+            }
+
+            # numericRange
+            authorBirthYear {
+                label = Author birth year
+                field = author_birth_year_intS
+                type = numericRange
+                numericRange {
+                    start = -500
+                    end = 2000
+                    gap = 100
+                }
+            }
+        }
+    }
+}
+
+# Facet widget JS/CSS (dateRange datepicker, numericRange slider, options toggle)
+page.includeJSFooterlibs {
+    solr-options = EXT:solr/Resources/Public/JavaScript/facet_options_controller.js
+    solr-daterange = EXT:solr/Resources/Public/JavaScript/facet_daterange_controller.js
+    solr-numericrange = EXT:solr/Resources/Public/JavaScript/facet_numericrange_controller.js
+}
+
+page.includeCSS {
+    solr-daterange = EXT:solr/Resources/Public/StyleSheets/Frontend/daterange.css
+    solr-numericrange = EXT:solr/Resources/Public/StyleSheets/Frontend/numericrange.css
+}

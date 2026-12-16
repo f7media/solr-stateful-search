@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<guides xmlns="https://www.phpdoc.org/guides"
+        xmlns:xi="https://www.w3.org/2001/XInclude">
+
+    <project title="Solr Stateful Search"
+             version="1.0"
+             release="1.0.0"
+             copyright="since 2026 by F7 Media GmbH"/>
+
+    <extension class="\T3Docs\Typo3DocsTheme\DependencyInjection\Typo3DocsThemeExtension"
+               interlink-shortcode="f7media/solr-stateful-search"
+               project-home="https://github.com/f7media/solr-stateful-search"
+               project-repository="https://github.com/f7media/solr-stateful-search"
+               project-issues="https://github.com/f7media/solr-stateful-search/issues"
+               edit-on-github="f7media/solr-stateful-search"
+               edit-on-github-branch="main"
+    />
+
+</guides>

@@ -1,0 +1,22 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      xmlns:latch="http://typo3.org/ns/F7Media/SolrStatefulSearch/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Overrides EXT:solr's Fullwidth layout, used by the search-form plugin (`solr_pi_search`) and
+    the search-only templates. Structure as vendor; overridden so a Fullwidth template of this
+    extension never falls through to a vendor layout that loads vendor scripts. Registers this
+    extension's assets, so a search box on any page gets its suggestions.
+</f:comment>
+
+<latch:assets/>
+<div class="tx_solr container">
+    <div class="row">
+        <div class="col-md-12">
+            <f:render section="content"/>
+        </div>
+    </div>
+</div>
+
+</html>

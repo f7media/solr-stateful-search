@@ -1,0 +1,20 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Overrides EXT:solr 14's Templates/Search/FrequentlySearched.html (the standalone
+    frequently-searched listing, rendered without a search result set). Copied verbatim, deliberately:
+    with no `state` in scope here, `Partials/Search/FrequentlySearched.html` falls back to vendor's
+    plain `tx_solr[q]=...` GET link, which is exactly the one deep link this extension's legacy
+    guard keeps on purpose. Our own Fullwidth layout override is used so this template never falls
+    through to a vendor layout that loads vendor scripts.
+</f:comment>
+
+<f:layout name="Fullwidth"/>
+
+<f:section name="content">
+    <f:render partial="Search/FrequentlySearched" section="FrequentlySearched"/>
+</f:section>
+
+</html>

@@ -1,0 +1,136 @@
+/*
+ * solr_stateful_search — styles for the markup this extension renders.
+ *
+ * Theming is by custom properties with fallbacks: a site sets `--latch-*` on :root (or on
+ * [data-latch-root]) from its own design tokens and never needs to override a selector. The markup
+ * keeps EXT:solr 14's Bootstrap 5 classes, so a site that loads Bootstrap gets its look as well;
+ * this file adds only what the extension's own elements need.
+ */
+
+@import "./layout.css";
+
+:where(:root) {
+    --latch-accent: #0b5cad;
+    --latch-text: inherit;
+    --latch-muted: #5c6670;
+    --latch-surface: #fff;
+    --latch-border: #c9d1d9;
+    --latch-focus: #0b5cad;
+    --latch-radius: .375em;
+    --latch-gap: .5em;
+    --latch-popup-shadow: 0 .25em .75em rgb(0 0 0 / .15);
+    --latch-popup-z: 1000;
+    --latch-highlight: #e8f0fb;
+}
+
+.latch-visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Facets: native disclosure. */
+.latch-facet > summary {
+    cursor: pointer;
+    list-style-position: inside;
+}
+.latch-facet fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.latch-more > details > summary {
+    cursor: pointer;
+    color: var(--latch-accent);
+}
+.latch-facet :is(summary, button, input, select):focus-visible {
+    outline: 2px solid var(--latch-focus);
+    outline-offset: 2px;
+}
+
+/* Hierarchy: nodes are buttons that read like links. */
+.latch-hierarchy-children {
+    padding-inline-start: 1em;
+}
+.latch-hierarchy-node[aria-pressed="true"] {
+    font-weight: 700;
+}
+
+/*
+ * With the client running, option facets, sorting and per page submit on change; their buttons
+ * would be a second way to do the same. Range forms keep theirs: two fields need an explicit commit.
+ */
+.latch-js :is(
+    form[data-latch-facet-type="options"],
+    form[data-latch-facet-type="single"],
+    form[data-latch-facet-type="toggle"],
+    form[data-latch-facet-type="prefixGrouped"]
+) .latch-apply-row,
+.latch-js :is(form[data-latch-sorting], form[data-latch-perpage]) .latch-apply {
+    display: none;
+}
+
+/* Waiting for a swap: the results stay readable, but look inactive. */
+[data-latch-region][aria-busy="true"] {
+    opacity: .6;
+    transition: opacity .2s;
+}
+@media (prefers-reduced-motion: reduce) {
+    [data-latch-region][aria-busy="true"] {
+        transition: none;
+    }
+}
+
+/* Suggest listbox. */
+.latch-suggest-list {
+    position: absolute;
+    z-index: var(--latch-popup-z);
+    inset-inline: 0;
+    top: 100%;
+    margin: .125em 0 0;
+    padding: .25em 0;
+    list-style: none;
+    background: var(--latch-surface);
+    border: 1px solid var(--latch-border);
+    border-radius: var(--latch-radius);
+    box-shadow: var(--latch-popup-shadow);
+}
+.latch-suggest-option {
+    padding: .25em .75em;
+    cursor: pointer;
+}
+.latch-suggest-option[aria-selected="true"],
+.latch-suggest-option:hover {
+    background: var(--latch-highlight);
+}
+.input-group:has(> .latch-suggest-list) {
+    position: relative;
+}
+
+@media (forced-colors: active) {
+    .latch-suggest-option[aria-selected="true"] {
+        outline: 2px solid Highlight;
+    }
+}
+
+/* Link to this search. */
+.latch-share-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--latch-gap);
+}
+.latch-share-result:not([hidden]) {
+    display: inline-flex;
+    gap: calc(var(--latch-gap) / 2);
+}
+.latch-share-result input {
+    min-width: 18em;
+}

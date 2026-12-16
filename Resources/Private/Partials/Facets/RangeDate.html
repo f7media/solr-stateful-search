@@ -1,0 +1,58 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Overrides EXT:solr 14's Facets/RangeDate partial. Vendor reads/writes `YYYY-MM-DD` on two
+    `<input type="date">` already (its slider is JS-only for the numeric case, not this one), so
+    the bounds and requested values carry over as-is from `facet.range.{start,end}{InResponse,
+    Requested}` via `f:format.date` — unlike RangeNumeric there is no placeholder-bounds problem
+    here, so this does not go through `latch:fieldStats`.
+
+    What changes: the two inputs become one POST form (`Latch/State`, excluding this facet's own
+    filter) instead of vendor's unwrapped pair, `latch_range_facet` + `latch_range_kind=date` tell
+    `RangeArgumentNormalizer` which facet and which grammar to compose (`YYYYMMDD0000-
+    YYYYMMDD2359`, see that class), and a visible `.latch-apply` submit replaces vendor's slider-driven
+    auto-apply (H13; also true here since there is no slider to drive it).
+</f:comment>
+
+<f:variable name="fromId">latch-{state.pluginId}-{facet.name}-from</f:variable>
+<f:variable name="toId">latch-{state.pluginId}-{facet.name}-to</f:variable>
+
+<f:render partial="Latch/Facet" arguments="{facet: facet, state: state}" contentAs="body">
+    <form method="post" class="latch-range-form" data-latch-facet="{facet.name}" data-latch-facet-type="rangeDate">
+        <f:render partial="Latch/State" arguments="{state: state, ns: ns, excludeFacet: facet.name}"/>
+        <input type="hidden" name="latch_range_facet" value="{facet.name}"/>
+        <input type="hidden" name="latch_range_kind" value="date"/>
+        <fieldset>
+            <legend class="latch-visually-hidden">{facet.label}</legend>
+            <div class="row g-2">
+                <div class="col-sm-6">
+                    <label for="{fromId}" class="form-label">
+                        <f:translate key="range.from" extensionName="SolrStatefulSearch">From</f:translate>
+                    </label>
+                    <input type="date" class="form-control" id="{fromId}" name="latch_range_from"
+                           min="{f:format.date(date: facet.range.startInResponse, pattern: 'yyyy-MM-dd')}"
+                           max="{f:format.date(date: facet.range.endInResponse, pattern: 'yyyy-MM-dd')}"
+                           value="{f:format.date(date: facet.range.startRequested, pattern: 'yyyy-MM-dd')}"/>
+                </div>
+                <div class="col-sm-6">
+                    <label for="{toId}" class="form-label">
+                        <f:translate key="range.to" extensionName="SolrStatefulSearch">To</f:translate>
+                    </label>
+                    <input type="date" class="form-control" id="{toId}" name="latch_range_to"
+                           min="{f:format.date(date: facet.range.startInResponse, pattern: 'yyyy-MM-dd')}"
+                           max="{f:format.date(date: facet.range.endInResponse, pattern: 'yyyy-MM-dd')}"
+                           value="{f:format.date(date: facet.range.endRequested, pattern: 'yyyy-MM-dd')}"/>
+                </div>
+            </div>
+        </fieldset>
+        <div class="latch-apply-row mt-2">
+            <button type="submit" class="btn btn-secondary btn-sm latch-apply">
+                <f:translate key="facet.apply" extensionName="SolrStatefulSearch">Apply filters</f:translate>
+            </button>
+        </div>
+    </form>
+</f:render>
+
+</html>

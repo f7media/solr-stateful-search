@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" datatype="plaintext" original="EXT:solr_stateful_search/Resources/Private/Language/locallang.xlf" product-name="solr_stateful_search">
+		<header/>
+		<body>
+			<trans-unit id="facet.apply" resname="facet.apply" approved="yes">
+				<source>Apply filters</source>
+			</trans-unit>
+			<trans-unit id="range.from" resname="range.from" approved="yes">
+				<source>From</source>
+			</trans-unit>
+			<trans-unit id="range.to" resname="range.to" approved="yes">
+				<source>To</source>
+			</trans-unit>
+			<trans-unit id="pagination.previous" resname="pagination.previous" approved="yes">
+				<source>Previous page</source>
+			</trans-unit>
+			<trans-unit id="pagination.next" resname="pagination.next" approved="yes">
+				<source>Next page</source>
+			</trans-unit>
+			<trans-unit id="pagination.goToPage" resname="pagination.goToPage" approved="yes">
+				<source>Go to page %s</source>
+			</trans-unit>
+			<trans-unit id="pagination.label" resname="pagination.label" approved="yes">
+				<source>Search result pages</source>
+			</trans-unit>
+			<trans-unit id="pagination.label.top" resname="pagination.label.top" approved="yes">
+				<source>Search result pages, above the results</source>
+			</trans-unit>
+			<trans-unit id="pagination.label.bottom" resname="pagination.label.bottom" approved="yes">
+				<source>Search result pages, below the results</source>
+			</trans-unit>
+			<trans-unit id="results.loading" resname="results.loading" approved="yes">
+				<source>Updating results…</source>
+			</trans-unit>
+			<trans-unit id="facet.filterPlaceholder" resname="facet.filterPlaceholder" approved="yes">
+				<source>Filter the options shown</source>
+			</trans-unit>
+			<trans-unit id="search.placeholder" resname="search.placeholder" approved="yes">
+				<source>Enter search term</source>
+			</trans-unit>
+			<trans-unit id="results.empty" resname="results.empty" approved="yes">
+				<source>No results found.</source>
+			</trans-unit>
+			<trans-unit id="facet.remove" resname="facet.remove">
+				<source>Remove filter: %s</source>
+			</trans-unit>
+			<trans-unit id="sorting.apply" resname="sorting.apply">
+				<source>Sort</source>
+			</trans-unit>
+			<trans-unit id="perPage.apply" resname="perPage.apply">
+				<source>Show</source>
+			</trans-unit>
+			<trans-unit id="results.droppedTerm" resname="results.droppedTerm">
+				<source>“%s” is not in this search. Showing results without it.</source>
+			</trans-unit>
+			<trans-unit id="share.create" resname="share.create">
+				<source>Link to this search</source>
+			</trans-unit>
+			<trans-unit id="share.label" resname="share.label">
+				<source>Link to this search</source>
+			</trans-unit>
+			<trans-unit id="share.copy" resname="share.copy">
+				<source>Copy</source>
+			</trans-unit>
+			<trans-unit id="share.copied" resname="share.copied">
+				<source>Link copied</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

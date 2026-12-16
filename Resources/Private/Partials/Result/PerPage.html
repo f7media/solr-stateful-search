@@ -1,0 +1,34 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Overrides EXT:solr 14's Result/PerPage partial. Vendor already uses a POST form, but submits it
+    with an inline `onchange` handler (blocked under a strict CSP) and without the state, so the
+    choice loses filters and sorting. Here the form carries the state and a visible submit; the
+    client submits on change.
+</f:comment>
+
+<f:section name="PerPage">
+    <f:variable name="selectId">latch-{state.pluginId}-results-per-page</f:variable>
+    <div id="results-per-page">
+        <form method="post" class="latch-perpage-form" data-latch-perpage="1">
+            <f:render partial="Latch/State" arguments="{state: state, ns: ns}"/>
+            <div class="input-group">
+                <label class="input-group-text" for="{selectId}">
+                    <f:translate key="results_per_page" extensionName="solr">Per page:</f:translate>
+                </label>
+                <select name="{ns}[resultsPerPage]" id="{selectId}" class="form-select" data-latch-autosubmit="1">
+                    <f:for each="{resultSet.usedSearchRequest.contextTypoScriptConfiguration.searchResultsPerPageSwitchOptionsAsArray}" as="availablePerPage">
+                        <option value="{availablePerPage}" {f:if(condition: '{availablePerPage} == {resultSet.usedResultsPerPage}', then: 'selected="selected"')}>{availablePerPage}</option>
+                    </f:for>
+                </select>
+                <button type="submit" class="btn btn-secondary latch-apply">
+                    <f:translate key="perPage.apply" extensionName="SolrStatefulSearch">Show</f:translate>
+                </button>
+            </div>
+        </form>
+    </div>
+</f:section>
+
+</html>

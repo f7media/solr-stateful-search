@@ -1,0 +1,58 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      xmlns:s="http://typo3.org/ns/ApacheSolrForTypo3/Solr/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Overrides EXT:solr 14's Partials/Search/LastSearches.html. Vendor renders one
+    `<a href="{s:uri.search.startNewSearch(...)}">` per remembered query — a `tx_solr[q]=...`
+    GET link.
+
+    That deep link is the one this extension's legacy guard keeps on purpose (`Protocol::
+    GET_ARGUMENTS`, gated by the free-text policy in suggest mode; see the Latch/State docblock), so
+    the link itself is not the problem this extension exists to close. But this partial renders on
+    the results page (`Templates/Search/Results.html` passes `state`/`ns` down to it), where a
+    `state` is already available — so it costs nothing to convert it to a small POST form there
+    too, for the same reason `Result/DidYouMean.html` does: consistency (every control on the
+    results page behaves the same way, POST or not) and no GET requests at all from the fully
+    rendered page. `excludeQ: 1, excludeFilters: 1` because picking a past query is a new search,
+    not a refinement of the current one, exactly like vendor's own reset-on-new-query behaviour.
+
+    Where `state` is not available (this partial rendered standalone, without a result set) the
+    vendor GET link is kept as a fallback — that only happens if a project renders this partial
+    outside the results page, which nothing in this extension does today.
+</f:comment>
+
+<f:section name="LastSearches">
+    <s:lastSearches>
+        <f:if condition="{lastSearches}">
+            <div id="tx-solr-lastsearches" class="secondaryContentSection card">
+                <div class="card-header">
+                    <f:translate key="lastSearches" extensionName="solr">Last searches</f:translate>
+                </div>
+
+                <ul class="list-group" id="lastSearches">
+                    <f:for each="{lastSearches}" as="searchedFor">
+                        <li class="list-group-item">
+                            <f:if condition="{state}">
+                                <f:then>
+                                    <form method="post" class="latch-lastsearch-form d-inline" data-latch-search="1">
+                                        <f:render partial="Latch/State" arguments="{state: state, ns: ns, excludeQ: 1, excludeFilters: 1}"/>
+                                        <button type="submit" name="{ns}[q]" value="{searchedFor}" class="btn btn-link p-0 align-baseline">
+                                            <f:format.htmlentities>{searchedFor}</f:format.htmlentities>
+                                        </button>
+                                    </form>
+                                </f:then>
+                                <f:else>
+                                    <a href="{s:uri.search.startNewSearch(queryString: searchedFor)}"><f:format.htmlentities>{searchedFor}</f:format.htmlentities></a>
+                                </f:else>
+                            </f:if>
+                        </li>
+                    </f:for>
+                </ul>
+            </div>
+        </f:if>
+    </s:lastSearches>
+</f:section>
+
+</html>

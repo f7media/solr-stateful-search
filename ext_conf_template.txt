@@ -1,0 +1,2 @@
+# cat=cache; type=int+; label=Result cache lifetime (seconds): How long a rendered search result is reused for the same search state. 0 (the default) switches the cache off. Before switching it on, schedule the caching framework garbage collection for this cache.
+resultCacheLifetime = 0

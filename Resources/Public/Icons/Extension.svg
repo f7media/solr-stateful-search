@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><title>Solr Stateful Search</title><rect width="64" height="64" rx="14" fill="#032357"/>
+<circle cx="27" cy="27" r="15" fill="none" stroke="#ffffff" stroke-width="5"/>
+<path d="M38.5 38.5 L51 51" stroke="#ff7b00" stroke-width="6" stroke-linecap="round"/>
+<path d="M44 44 L40.5 47.5 M48.5 48.5 L45 52" stroke="#ff7b00" stroke-width="4.5" stroke-linecap="square"/>
+<rect x="19.5" y="19" width="15" height="4" rx="2" fill="#ff7b00"/>
+<rect x="19.5" y="25" width="15" height="4" rx="2" fill="#ffffff"/>
+<rect x="19.5" y="31" width="15" height="4" rx="2" fill="#ffffff" opacity=".55"/>
+</svg>

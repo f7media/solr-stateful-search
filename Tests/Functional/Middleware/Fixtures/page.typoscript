@@ -1,0 +1,4 @@
+page = PAGE
+page.10 = TEXT
+page.10.data = page:title
+page.10.wrap = <h1>|</h1>

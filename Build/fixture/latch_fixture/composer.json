@@ -1,0 +1,21 @@
+{
+	"name": "f7media/latch-fixture",
+	"description": "Development and test fixture for solr_stateful_search: a Gutenberg catalogue importer, indexing configuration and a site set exercising every facet type. Never shipped.",
+	"license": "GPL-2.0-or-later",
+	"type": "typo3-cms-extension",
+	"require": {
+		"apache-solr-for-typo3/solr": "^14.0",
+		"f7media/solr-stateful-search": "@dev",
+		"typo3/cms-core": "^14.3"
+	},
+	"autoload": {
+		"psr-4": {
+			"F7Media\\LatchFixture\\": "Classes/"
+		}
+	},
+	"extra": {
+		"typo3/cms": {
+			"extension-key": "latch_fixture"
+		}
+	}
+}

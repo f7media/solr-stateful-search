@@ -1,0 +1,85 @@
+{
+	"name": "f7media/solr-stateful-search",
+	"description": "Stateful faceted search for EXT:solr: facets, sorting and paging as POST forms instead of crawlable links, a closed legacy URL grammar, opt-in permalinks, result cache and client budget.",
+	"keywords": [
+		"typo3",
+		"search",
+		"solr",
+		"facets",
+		"bots",
+		"crawler"
+	],
+	"homepage": "https://github.com/f7media/solr-stateful-search",
+	"authors": [
+		{
+			"name": "F7 Media GmbH",
+			"homepage": "https://www.f7.de",
+			"role": "Developer"
+		}
+	],
+	"support": {
+		"source": "https://github.com/f7media/solr-stateful-search",
+		"issues": "https://github.com/f7media/solr-stateful-search/issues",
+		"docs": "https://docs.typo3.org/p/f7media/solr-stateful-search/main/en-us/"
+	},
+	"license": [
+		"GPL-2.0-or-later"
+	],
+	"type": "typo3-cms-extension",
+	"require": {
+		"php": "^8.4",
+		"ext-mbstring": "*",
+		"ext-openssl": "*",
+		"apache-solr-for-typo3/solr": "^14.0",
+		"typo3/cms-core": "^14.3",
+		"typo3/cms-extbase": "^14.3",
+		"typo3/cms-fluid": "^14.3",
+		"typo3/cms-frontend": "^14.3"
+	},
+	"require-dev": {
+		"f7media/latch-fixture": "@dev",
+		"friendsofphp/php-cs-fixer": "^3.75",
+		"phpstan/phpstan": "^2.1",
+		"phpstan/phpstan-phpunit": "^2.0",
+		"phpunit/phpunit": "^11.5",
+		"saschaegerer/phpstan-typo3": "^3.1",
+		"typo3/cms-backend": "^14.3",
+		"typo3/cms-fluid-styled-content": "^14.3",
+		"typo3/cms-install": "^14.3",
+		"typo3/cms-lowlevel": "^14.3",
+		"typo3/cms-tstemplate": "^14.3",
+		"typo3/tailor": "^2.0",
+		"typo3/testing-framework": "^9.7"
+	},
+	"repositories": [
+		{
+			"type": "path",
+			"url": "Build/fixture/*"
+		}
+	],
+	"autoload": {
+		"psr-4": {
+			"F7Media\\SolrStatefulSearch\\": "Classes/"
+		}
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"F7Media\\SolrStatefulSearch\\Tests\\": "Tests/"
+		}
+	},
+	"config": {
+		"vendor-dir": ".Build/vendor",
+		"bin-dir": ".Build/bin",
+		"sort-packages": true,
+		"allow-plugins": {
+			"typo3/class-alias-loader": true,
+			"typo3/cms-composer-installers": true
+		}
+	},
+	"extra": {
+		"typo3/cms": {
+			"extension-key": "solr_stateful_search",
+			"web-dir": ".Build/public"
+		}
+	}
+}

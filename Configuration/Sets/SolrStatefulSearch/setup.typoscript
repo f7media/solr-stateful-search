@@ -1,0 +1,178 @@
+plugin.tx_solrstatefulsearch {
+  settings {
+    permalinks {
+      enable = {$plugin.tx_solrstatefulsearch.settings.permalinks.enable}
+      slug = {$plugin.tx_solrstatefulsearch.settings.permalinks.slug}
+      slug.facets = {$plugin.tx_solrstatefulsearch.settings.permalinks.slug.facets}
+    }
+
+    freeText {
+      # Hard `open` here, the constant applies only inside the rollout condition below: the gate
+      # must not drop queries on a page that still renders EXT:solr's own form — the visitor
+      # would see results without their term and no explanation. Same construction as the guard.
+      mode = open
+
+      # Hard 0 for the same reason: activating the Set changes no response of an unmigrated page.
+      noindex = 0
+    }
+
+    clientBudget {
+      enabled = {$plugin.tx_solrstatefulsearch.settings.clientBudget.enabled}
+      limit = {$plugin.tx_solrstatefulsearch.settings.clientBudget.limit}
+      interval = {$plugin.tx_solrstatefulsearch.settings.clientBudget.interval}
+    }
+
+    legacyArguments {
+      # Hard 0 here, re-enabled from the constant only inside the rollout condition below.
+      #
+      # This is deliberately not `= {$...guard}`: the guard must be impossible to switch on for
+      # a page that still renders the OLD markup. Those pages' facets are `<a href>` GET links,
+      # so a guard active there would redirect away every facet click on every page that has
+      # not been migrated yet. Tying it to the same condition as
+      # the rootPaths makes that mistake unrepresentable rather than merely documented.
+      guard = 0
+      redirectStatus = {$plugin.tx_solrstatefulsearch.settings.legacyArguments.redirectStatus}
+    }
+  }
+}
+
+# Fluid rootPaths for our overrides of EXT:solr's rendering.
+#
+# Precedence is highest-index-first:
+#   index 0  -> EXT:solr (vendor, stays vanilla)
+#   index 10 -> the plugin.tx_solr.view.*RootPath constants
+#   index 30 -> EXT:solr_stateful_search, this extension
+#   above 30 -> the site's own overrides (project partials, result types)
+#
+# Anything index 30 does not override falls through to a lower index, so overrides must be
+# complete per partial name or the DOM ends up hybrid. A site that reskins EXT:solr between
+# 10 and 30 has to check each partial it overrides against ours.
+#
+# Registering these paths IS the switch that moves a page to the new rendering, so it is
+# off by default: activating this Set must not change what any page renders.
+#
+# Rollout is per page, by overriding the rendering.pages constant from the site's TypoScript
+# with a comma-separated uid list, widening it as each page's visual diff comes back clean. Setting
+# rendering.enable is the all-pages override, for a full cut-over once every page is signed off.
+#
+# The page-uid list lives in a *constant* rather than as a condition here so that no project
+# page UID is ever written into this extension — it is meant to be extracted as a product.
+[{$plugin.tx_solrstatefulsearch.rendering.enable} == 1 || page["uid"] in [{$plugin.tx_solrstatefulsearch.rendering.pages}]]
+  plugin {
+    # Only reachable on a migrated page — see the note on the hard 0 above. Still a separate
+    # constant, so a page can be rolled out in two steps: new rendering first, then closing the
+    # legacy grammar once its inbound links have been checked.
+    tx_solrstatefulsearch.settings.legacyArguments.guard = {$plugin.tx_solrstatefulsearch.settings.legacyArguments.guard}
+    tx_solrstatefulsearch.settings.freeText.mode = {$plugin.tx_solrstatefulsearch.settings.freeText.mode}
+    tx_solrstatefulsearch.settings.freeText.noindex = {$plugin.tx_solrstatefulsearch.settings.freeText.noindex}
+
+    tx_solr {
+      view {
+        templateRootPaths.30 = EXT:solr_stateful_search/Resources/Private/Templates/
+        partialRootPaths.30 = EXT:solr_stateful_search/Resources/Private/Partials/
+        layoutRootPaths.30 = EXT:solr_stateful_search/Resources/Private/Layouts/
+      }
+
+      # Pin both facet limits rather than inheriting whatever happens to be in scope — see the
+      # constants file for how the effective 100 comes about today. Scoped to migrated pages so an
+      # unmigrated page's rendering cannot shift underneath it.
+      search.faceting.limit = {$plugin.tx_solrstatefulsearch.faceting.limit}
+      settings.faceting.limit = {$plugin.tx_solrstatefulsearch.faceting.displayLimit}
+
+      # EXT:solr's own suggest is switched off on migrated pages: our POST endpoint replaces it,
+      # and leaving both live would mean two suggesters disagreeing about what is admissible while
+      # the crawlable one stays reachable.
+      suggest = 0
+    }
+  }
+
+  # EXT:solr's own JavaScript, removed for migrated pages only.
+  #
+  # Per page rather than a single cutover: asset keys can be unset inside the same rollout
+  # condition as everything else, so each page drops the vendor scripts exactly when it stops
+  # needing them, and unmigrated pages keep behaving identically.
+  #
+  # Keys as EXT:solr 14 names them (its example Sets and BootstrapCss); each is replaced by this
+  # extension's POST forms and client:
+  #   solr-options       facet_options_controller.js — show-all toggle and option filter box
+  #   solr-numericrange  facet_numericrange_controller.js — replaced by two number inputs
+  #   solr-daterange     facet_daterange_controller.js — replaced by two date inputs
+  #   solr-autocomplete  autocomplete.min.js — replaced by this extension's suggest combobox
+  #   solr-suggest       suggest_controller.js — talked to the retired GET endpoint
+  #   solr-ajaxify       search_controller.js — GETs and replaceStates facet URLs
+  #   bootstrap-js       Bootstrap's collapse for facet accordions; replaced by <details>
+  #
+  # Bootstrap's **CSS** stays: removing a site's styling framework is not this extension's call.
+  page {
+    includeJSFooterlibs {
+      solr-options >
+      solr-numericrange >
+      solr-daterange >
+      solr-autocomplete >
+      solr-suggest >
+      solr-ajaxify >
+      bootstrap-js >
+    }
+
+    includeCSS {
+      solr-numericrange >
+      solr-daterange >
+      solr-suggest >
+    }
+  }
+[end]
+
+# Retire the crawlable suggest endpoint.
+#
+# `tx_solr_suggest` is a PAGE type (typeNum 7384) with `no_cache = 0`, so autocomplete is a plain
+# GET today: `?type=7384&tx_solr[queryString]=...`. That is an enumerable surface — smaller than the
+# facets (the size of the `spell` vocabulary) but open, and a live Solr query per distinct prefix.
+# Gating free text while leaving it in place would simply move the problem.
+#
+# Deleting the PAGE object is deliberately NOT inside the per-page rollout condition, and that is
+# the one place where this rollout cannot stay per-page: a PAGE type is addressed by `type=`, not by
+# page, so it is either reachable for the whole site or for none of it. Removing it while unmigrated
+# pages still load `suggest_controller.js` costs them their autocomplete — the search
+# box keeps working, it just stops suggesting.
+#
+# That trade is taken knowingly: an open enumerable endpoint is worse than a degraded convenience on
+# pages that are being migrated anyway. Set `suggest.keepLegacyEndpoint = 1` to defer it — the
+# removal is then skipped entirely and both suggesters coexist until the rollout completes.
+#
+# ## Gutted, not deleted — and it answers 200, which is deliberate
+#
+# `tx_solr_suggest >` on its own would be wrong. Deleting a PAGE object does not make its typeNum
+# unknown-and-harmless: TYPO3 throws "The page is not configured!" and answers **500** with a 98 kB
+# exception page. That is worse than the endpoint it replaces, because every stale bookmark and
+# every crawler retry becomes a logged server error.
+#
+# So the object is kept and emptied. It answers a constant `{"suggestions":[]}` whatever it is
+# asked, which closes the enumerable surface completely — there is nothing left to walk and no
+# Solr query behind it. `no_cache = 1` keeps stale bookmarks from filling the page cache.
+#
+# 410 Gone would be the semantically right status and is not reachable from here: TypoScript's only
+# lever is `config.additionalHeaders`, whose entries are split on `:` into name and value, so a
+# status line like `HTTP/1.1 410 Gone` has no colon and raises "Undefined array key 1" — verified,
+# it is how this block first failed. Setting the status properly would need another PSR-15
+# middleware for one cosmetic header, which is not worth it: the goal is to stop the endpoint
+# returning data.
+[{$plugin.tx_solrstatefulsearch.suggest.keepLegacyEndpoint} != 1]
+  tx_solr_suggest >
+  tx_solr_suggest = PAGE
+  tx_solr_suggest {
+    typeNum = 7384
+    config {
+      disableAllHeaderCode = 1
+      additionalHeaders {
+        10.header = Content-Type: application/json
+        # Protocol::HEADER_SUGGEST / Protocol::SUGGEST_RETIRED
+        20.header = X-Latch-Suggest: retired
+      }
+      no_cache = 1
+      admPanel = 0
+      debug = 0
+    }
+    10 = TEXT
+    10.value = {"suggestions":[]}
+  }
+[end]

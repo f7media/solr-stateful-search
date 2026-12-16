@@ -1,0 +1,15 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Overrides EXT:solr 14's Partials/Debug/Query.html so the name resolves at this rootPath too.
+    Vendor ships this as an empty placeholder section (filled only when EXT:solrdebugtools is
+    installed and active); `Templates/Search/Results.html` renders it unconditionally, so without a
+    counterpart here that render would fatal with "partial does not exist". Copied verbatim: an
+    empty section has no markup to convert.
+</f:comment>
+
+<f:section name="Query"/>
+
+</html>

@@ -1,0 +1,52 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      xmlns:s="http://typo3.org/ns/ApacheSolrForTypo3/Solr/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Overrides EXT:solr 14's Facets/OptionsPrefixGrouped partial. Vendor groups the facet's options
+    by the first letter of their label and renders each group as a Bootstrap tab pane, one `<a href>`
+    facet link per option (`s:uri.facet.addFacetItem`).
+
+    Here: still grouped by prefix (the same `s:facet.options.group.prefix.*` ViewHelpers vendor
+    uses), but ONE form for the whole facet, not one per group or per tab — a facet click submits
+    the whole facet's state, so splitting the options across several forms would silently drop
+    whatever was checked in the other groups. Each prefix becomes a `<fieldset>`/`<legend>` instead
+    of a tab (tabs need script to switch panes; fieldsets need none and stay fully readable and
+    operable without JavaScript). The option markup itself is `Latch/OptionList`'s `Option` section,
+    rendered per option so a prefix-grouped author facet looks and behaves exactly like a plain
+    options facet, just partitioned by initial letter.
+
+    Ids are prefixed with the group's own prefix (`latch-{pluginId}-{facet}-{prefix}-N`) so two
+    options in different groups never collide.
+</f:comment>
+
+<f:render partial="Latch/Facet" arguments="{facet: facet, state: state}" contentAs="body">
+    <form method="post" class="latch-facet-form" data-latch-facet="{facet.name}" data-latch-facet-type="prefixGrouped">
+        <f:render partial="Latch/State" arguments="{state: state, ns: ns, excludeFacet: facet.name}"/>
+
+        <s:facet.options.group.prefix.labelPrefixes options="{facet.options}" length="1" sortBy="alpha">
+            <f:for each="{prefixes}" as="prefix">
+                <f:variable name="idPrefix">latch-{state.pluginId}-{facet.name}-{prefix}</f:variable>
+                <fieldset class="latch-prefix-group">
+                    <legend>{prefix}</legend>
+                    <s:facet.options.group.prefix.labelFilter options="{facet.options}" prefix="{prefix}">
+                        <ul class="list-group list-group-flush facet-option-list facet-type-options" data-facet-name="{facet.name}">
+                            <f:for each="{filteredOptions}" as="option" iteration="iteration">
+                                <f:render partial="Latch/OptionList" section="Option" arguments="{option: option, iteration: iteration, idPrefix: idPrefix, inputType: 'checkbox', ns: ns, facet: facet}"/>
+                            </f:for>
+                        </ul>
+                    </s:facet.options.group.prefix.labelFilter>
+                </fieldset>
+            </f:for>
+        </s:facet.options.group.prefix.labelPrefixes>
+
+        <div class="latch-apply-row mt-2">
+            <button type="submit" class="btn btn-secondary btn-sm latch-apply">
+                <f:translate key="facet.apply" extensionName="SolrStatefulSearch">Apply filters</f:translate>
+            </button>
+        </div>
+    </form>
+</f:render>
+
+</html>

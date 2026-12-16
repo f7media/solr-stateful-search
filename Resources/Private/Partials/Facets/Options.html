@@ -1,0 +1,15 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Overrides EXT:solr 14's Facets/Options partial. The default option facet (and what queryGroup facets render with): multi-select checkboxes.
+    Vendor renders `<a href>` links per option; here the options are controls in one POST form
+    (Latch/OptionList) inside the native disclosure shell (Latch/Facet).
+</f:comment>
+
+<f:render partial="Latch/Facet" arguments="{facet: facet, state: state}" contentAs="body">
+    <f:render partial="Latch/OptionList" arguments="{facet: facet, state: state, ns: ns, settings: settings, inputType: 'checkbox', filterBox: 0, facetType: 'options'}"/>
+</f:render>
+
+</html>

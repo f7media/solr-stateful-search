@@ -1,0 +1,105 @@
+plugin.tx_solrstatefulsearch {
+  rendering {
+    # Master switch for this extension's Fluid rendering (rootPaths index 30). Off by default
+    # so activating the Set changes nothing; enable per page during rollout. See setup.typoscript.
+    enable = 0
+
+    # Comma-separated page UIDs to roll out to, evaluated independently of `enable`.
+    #
+    # Deliberately defaulted to `0` rather than empty: the condition in setup.typoscript
+    # interpolates this into `page["uid"] in [...]`, and an empty list is a syntax error
+    # while `0` is a uid no real page has. Page UIDs belong in the site's own TypoScript,
+    # which overrides this constant.
+    pages = 0
+  }
+
+  faceting {
+    # How many options Solr returns per facet, i.e. Solr's own `facet.limit`.
+    #
+    # Set explicitly because EXT:solr's effective value depends on which constants are in scope:
+    # when a site does not import EXT:solr's constants, `{$plugin.tx_solr.search.faceting.limit}`
+    # resolves to nothing and `getSearchFacetingFacetLimit()` falls back to its PHP default of
+    # 100, while EXT:solr's own constant, which looks like it governs this, says 10.
+    #
+    # With facet options no longer being links, a long option list costs transfer size, not a
+    # crawlable combination space, so 100 is kept rather than lowered.
+    limit = 100
+
+    # How many options are visible before "show more", read by the Fluid partials. EXT:solr's
+    # own default; named here so the two limits are visibly distinct — this one is cosmetic,
+    # the one above decides what Solr actually computes and transfers.
+    displayLimit = 10
+  }
+
+  suggest {
+    # Keep EXT:solr's crawlable `tx_solr_suggest` PAGE type (typeNum 7384) alive.
+    #
+    # 0 removes it, which is the intent — see setup.typoscript for why that removal is the one
+    # part of a rollout that cannot be per-page. Set to 1 to defer the removal while pages not
+    # yet rendered by this extension still need their autocomplete.
+    keepLegacyEndpoint = 0
+  }
+
+  settings {
+    freeText {
+      # Mode "open": unrestricted free text, exactly as EXT:solr behaves. The default: a fresh
+      #   install must not drop a visitor's phrases, DOIs or hyphenated names.
+      # Mode "suggest": only terms the index vocabulary contains reach the search — picked from
+      #   the autocomplete (suggestion token) or typed and validated word by word against the
+      #   Solr `spell` field. The opt-in hardening for a site that sees free-text enumeration;
+      #   it rejects real input, see the Known limitations chapter.
+      # Any other value reads as "suggest" and is logged: a typo must not open the gate.
+      # Applies to migrated pages only (see setup.typoscript); unmigrated pages stay open.
+      mode = open
+
+      # A GET with `tx_solr[q]` is the one deep link that stays open, and any term makes a new URL.
+      # 1 answers such a page with `X-Robots-Tag: noindex, follow`, so a search engine does not
+      # index one result page per term somebody linked. Permalinks stay indexable.
+      noindex = 1
+    }
+
+    # A budget of searches per client address: above `limit` requests in `interval` seconds the
+    # address gets 429 with Retry-After. Counts state POSTs, permalinks and `tx_solr` deep links,
+    # not suggest. Off by default: behind a proxy TYPO3 sees the proxy's address until
+    # [SYS][reverseProxyIP] is set, and then one budget would be shared by every visitor. While the
+    # address is private or loopback the budget does not limit and logs a warning instead.
+    clientBudget {
+      enabled = 0
+      limit = 60
+      interval = 60
+    }
+
+    # Permalinks: a "link to this search" button that stores the state and hands out a URL.
+    # Off by default — every distinct shared state is a database row. Turn on per site, and run
+    # `solr-stateful-search:permalink:gc` from the scheduler to remove links nobody opens.
+    permalinks {
+      enable = 0
+
+      # What a permalink's slug looks like.
+      #   speaking  the term and the facet values, readable, in front of a short key derived
+      #             from the state: /search/s/typo3-blog-2025-k3x9qa
+      #   hash      the key alone: /search/s/k3x9qa
+      # The key identifies the state and the text is derived from it, so a state's URL never
+      # depends on the text rules, and a link whose text does not match is redirected once to the
+      # canonical one. The term appears in the text only when the index vocabulary contains every
+      # word of it, in either free-text mode: nothing a visitor typed reaches a URL unchecked.
+      slug = speaking
+
+      # Facets whose values appear in a speaking slug, comma-separated by facet name. Empty: every
+      # facet of type options or queryGroup; range and hierarchy facets are skipped because their
+      # values are not readable. A list replaces that rule.
+      slug.facets =
+    }
+
+    # Reject legacy tx_solr[filter|page|sort] arguments on pages rendered by this extension.
+    # On by default: a migrated page's own links are POST forms already, so the guard only
+    # affects inbound legacy URLs, which it answers with a redirect to the clean page. It can only
+    # ever take effect on a migrated page (see setup.typoscript); set 0 to roll a page out in two
+    # steps — new rendering first, closing the grammar once its inbound links have been checked.
+    legacyArguments {
+      guard = 1
+      # 302 while rolling out — 301 is hard-cached by browsers and hard to reverse.
+      redirectStatus = 302
+    }
+  }
+}

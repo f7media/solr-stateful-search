@@ -1,0 +1,13 @@
+name: latch
+type: typo3
+docroot: .Build/public
+php_version: "8.4"
+webserver_type: apache-fpm
+xdebug_enabled: false
+database:
+  type: mariadb
+  version: "11.4"
+composer_version: "2"
+web_environment:
+  - TYPO3_CONTEXT=Development
+  - TYPO3_SOLR_HOST=solr

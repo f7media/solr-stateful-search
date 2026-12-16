@@ -1,0 +1,57 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      xmlns:s="http://typo3.org/ns/ApacheSolrForTypo3/Solr/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Overrides EXT:solr 14's Search/Form partial, in two shapes:
+
+    - On the results page (a result set is present): a POST form carrying the state, so a new
+      query keeps the sorting. Filters are reset unless EXT:solr's
+      `search.keepExistingParametersForNewSearches` is on, as with vendor's form. Suggestions are offered by this extension's client (`data-latch-suggest`), never by
+      EXT:solr's GET suggest endpoint.
+    - Anywhere else (the `solr_pi_search` plugin, a search box on every page): EXT:solr's own GET
+      form to the results page. `?tx_solr[q]=…` is the one deep link the legacy argument guard
+      keeps, gated by the free-text policy in suggest mode. `addSuggestUrl="0"` drops vendor's
+      `data-suggest` attribute, which points at EXT:solr's retired suggest page type.
+
+    The namespace falls back to `pluginNamespace` outside a result set, so the field name is never
+    the bare `[q]` a missing result set would produce.
+</f:comment>
+
+<f:section name="Form">
+    <f:variable name="namespace">{f:if(condition: ns, then: ns, else: '{f:if(condition: pluginNamespace, then: pluginNamespace, else: \'tx_solr\')}')}</f:variable>
+    <f:variable name="inputId">latch-{state.pluginId}-q</f:variable>
+    <div class="tx-solr-search-form">
+        <f:if condition="{resultSet}">
+            <f:then>
+                <form method="post" id="tx-solr-search-form-pi-results-{state.pluginId}" accept-charset="utf-8"
+                      class="latch-search-form" data-latch-search="1" role="search">
+                    <f:render partial="Latch/State" arguments="{state: state, ns: namespace, excludeQ: 1, excludeFilters: '{f:if(condition: state.keepFilters, then: 0, else: 1)}'}"/>
+                    <f:render section="Input" arguments="{namespace: namespace, inputId: inputId, value: state.q}"/>
+                </form>
+            </f:then>
+            <f:else>
+                <s:searchForm id="tx-solr-search-form-pi-search" additionalFilters="{additionalFilters}" addSuggestUrl="0" suggestHeader="">
+                    <f:render section="Input" arguments="{namespace: namespace, inputId: 'latch-search-q', value: q}"/>
+                </s:searchForm>
+            </f:else>
+        </f:if>
+    </div>
+</f:section>
+
+<f:section name="Input">
+    <div class="input-group">
+        <label class="latch-visually-hidden" for="{inputId}">
+            <f:translate key="search.placeholder" extensionName="SolrStatefulSearch">Enter search term</f:translate>
+        </label>
+        <input type="search" class="tx-solr-q form-control" name="{namespace}[q]" id="{inputId}" value="{value}"
+               maxlength="100" autocomplete="off" data-latch-suggest="1"
+               placeholder="{f:translate(key: 'search.placeholder', extensionName: 'SolrStatefulSearch')}"/>
+        <button class="btn btn-primary tx-solr-submit" type="submit">
+            <f:translate key="submit" extensionName="solr">Search</f:translate>
+        </button>
+    </div>
+</f:section>
+
+</html>

@@ -1,0 +1,25 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    The shell every facet renders in: a native `<details>` disclosure with the facet label as its
+    `<summary>`, and the facet's form as `body` (rendered by the caller with `contentAs="body"`).
+
+    Native, because a disclosure that needs JavaScript is a facet that does not work without it:
+    with a scripted toggle the panel stays closed and its controls unreachable when the module does
+    not run. `<details>` opens and closes in every browser with no script, is announced as
+    expanded/collapsed, and keyboard-operable by default. A facet in use renders open, so its
+    selected values are visible on arrival; the client only remembers which panels a visitor opened.
+
+    Arguments: facet, state, body.
+</f:comment>
+
+<details class="card latch-facet" data-latch-facet-panel="{facet.name}" {f:if(condition: facet.isUsed, then: 'open="open"')}>
+    <summary class="card-header facet-label">{facet.label}</summary>
+    <div class="card-body">
+        {body -> f:format.raw()}
+    </div>
+</details>
+
+</html>

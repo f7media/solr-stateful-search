@@ -1,0 +1,91 @@
+/*
+ * A usable layout for sites that do not load Bootstrap.
+ *
+ * The markup keeps EXT:solr 14's Bootstrap 5 classes, so with Bootstrap present its rules do the
+ * layout. Every rule here is wrapped in :where(), which has zero specificity: Bootstrap and any
+ * site stylesheet win automatically, and these only fill the gap where nothing else applies.
+ */
+
+/*
+ * Facet column beside the results, stacking on narrow screens.
+ *
+ * Only properties Bootstrap sets itself on .row and .col-*: :where() loses only where the other
+ * stylesheet sets the same property. So no `gap` here (Bootstrap's .row has none, and a gap would
+ * push its 25 % + 75 % columns onto two lines) — spacing is inline padding, which Bootstrap's
+ * gutters replace.
+ */
+:where([data-latch-root] > .row) {
+    display: flex;
+    flex-wrap: wrap;
+}
+:where([data-latch-root] [data-latch-region="facets"]) {
+    flex: 1 1 15em;
+    min-width: 0;
+    padding-inline: 0 calc(var(--latch-gap) * 3);
+}
+:where([data-latch-root] [data-latch-region="results"]) {
+    flex: 3 1 30em;
+    min-width: 0;
+}
+:where([data-latch-root] :is(.d-grid, .facets)) {
+    display: grid;
+    gap: var(--latch-gap);
+}
+
+/* Lists the markup uses for structure, not for bullets. */
+:where([data-latch-root] :is(.facet-option-list, .results-list, .pagination, .latch-hierarchy-tree, .latch-hierarchy-children)) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+:where([data-latch-root] .results-list > li) {
+    padding: var(--latch-gap) 0;
+    border-bottom: 1px solid var(--latch-border);
+}
+
+/* Facet panels. */
+:where([data-latch-root] .latch-facet) {
+    border: 1px solid var(--latch-border);
+    border-radius: var(--latch-radius);
+}
+:where([data-latch-root] .latch-facet > summary, [data-latch-root] .latch-facet > .card-body) {
+    padding: calc(var(--latch-gap) * 1.25);
+}
+:where([data-latch-root] .facet-option) {
+    display: flex;
+    align-items: baseline;
+    gap: calc(var(--latch-gap) / 2);
+    padding: .125em 0;
+}
+:where([data-latch-root] .facet-result-count) {
+    color: var(--latch-muted);
+    font-size: .875em;
+}
+
+/* Rows of controls: pagination, active filters, sorting and per page. */
+:where([data-latch-root] :is(.pagination, #tx-solr-facets-in-use, .input-group)) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--latch-gap) / 2);
+}
+:where([data-latch-root] :is(.page-link, .btn)) {
+    padding: .25em .6em;
+    border: 1px solid var(--latch-border);
+    border-radius: var(--latch-radius);
+    background: var(--latch-surface);
+    color: var(--latch-accent);
+    font: inherit;
+    cursor: pointer;
+}
+:where([data-latch-root] .page-item.active .page-link) {
+    background: var(--latch-accent);
+    color: var(--latch-surface);
+}
+:where([data-latch-root] .latch-remove-form) {
+    display: inline;
+}
+:where([data-latch-root] input[type="search"]) {
+    flex: 1 1 12em;
+    min-width: 0;
+}

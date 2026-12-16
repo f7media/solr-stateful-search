@@ -1,0 +1,27 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Overrides EXT:solr 14's Templates/Search/Detail.html so the name resolves at this rootPath too.
+    Copied verbatim: `{document.url}` is the indexed document's own URL, not a `tx_solr[...]`
+    state-changing link, so it is outside what this extension closes and needs no POST conversion.
+    Uses our own Fullwidth layout override.
+</f:comment>
+
+<f:layout name="Fullwidth"/>
+
+<f:section name="content">
+    <f:if condition="{document}">
+        <f:then>
+            <h1>{document.title}</h1>
+
+            <p>{document.content}</p>
+
+            <a href="{document.url}">open</a>
+        </f:then>
+        <f:else>No document found!</f:else>
+    </f:if>
+</f:section>
+
+</html>

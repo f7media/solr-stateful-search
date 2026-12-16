@@ -1,0 +1,54 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Overrides EXT:solr 14's Facets/Hierarchy partial. Vendor renders the node tree as nested
+    `<ul>`s of `<a href="{s:uri.facet.addFacetItem(...)}">` links, one crawlable URL per node at
+    any depth.
+
+    Here: ONE form for the whole tree (so selecting a node never drops another node's selection
+    the way per-node forms would), and every node is a `<button type="submit" name="{ns}[filter][]"
+    value="{facet.name}:{node.uriValue}">` — the same `facet:value` pair the link would have added
+    (EXT:solr's own `AddFacetItemViewHelper` composes the URI from exactly that pair), so the
+    vendor SearchController reads a button press exactly like a link click. `aria-pressed` carries
+    the selection state a screen reader needs; the document count sits inside the button text, so
+    it is announced with the node instead of living in a separate, unassociated span.
+
+    Expanding ancestors: this hierarchy is shallow (the shipped fixture is two levels, a letter and
+    a class under it), so the tree renders fully expanded — every level always visible as a plain
+    nested `<ul>` — rather than behind a nested `<details>` per node. That keeps a selected node's
+    ancestors visible by construction, with no extra state to track and no extra disclosure control
+    to operate without JavaScript. A deployment with a genuinely deep hierarchy can override this
+    partial with a `<details>`-per-level variant; nothing else in the product depends on which
+    choice is made here.
+</f:comment>
+
+<f:section name="Tree">
+    <f:for each="{nodes}" as="node">
+        <li class="facet-option" data-facet-item-value="{node.value}">
+            <button type="submit" class="btn btn-link p-0 text-start latch-hierarchy-node" name="{ns}[filter][]"
+                    value="{facet.name}:{node.uriValue}"
+                    aria-pressed="{f:if(condition: node.selected, then: 'true', else: 'false')}">
+                <span class="facet-option-label">{node.label}</span>
+                <span class="facet-result-count badge text-bg-secondary">{node.documentCount}</span>
+            </button>
+            <f:if condition="{node.childNodes}">
+                <ul class="list-unstyled latch-hierarchy-children">
+                    <f:render section="Tree" arguments="{nodes: node.childNodes, facet: facet, ns: ns}"/>
+                </ul>
+            </f:if>
+        </li>
+    </f:for>
+</f:section>
+
+<f:render partial="Latch/Facet" arguments="{facet: facet, state: state}" contentAs="body">
+    <form method="post" class="latch-facet-form" data-latch-facet="{facet.name}" data-latch-facet-type="hierarchy">
+        <f:render partial="Latch/State" arguments="{state: state, ns: ns, excludeFacet: facet.name}"/>
+        <ul class="list-unstyled latch-hierarchy-tree">
+            <f:render section="Tree" arguments="{nodes: facet.childNodes, facet: facet, ns: ns}"/>
+        </ul>
+    </form>
+</f:render>
+
+</html>

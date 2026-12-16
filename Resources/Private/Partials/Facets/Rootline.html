@@ -1,0 +1,40 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Overrides EXT:solr 14's Facets/Rootline partial. Same node tree and vendor link markup as
+    Facets/Hierarchy (`s:uri.facet.addFacetItem` per node), the only difference being that a node's
+    label is a page title rendered through `lib.tx_solr.pagetitle` rather than plain facet label
+    text. So this partial converts exactly like Hierarchy does — see that file's comment for the
+    POST-button and always-expanded-tree reasoning, both carried over unchanged.
+</f:comment>
+
+<f:section name="Tree">
+    <f:for each="{nodes}" as="node">
+        <li class="facet-option" data-facet-item-value="{node.value}">
+            <button type="submit" class="btn btn-link p-0 text-start latch-hierarchy-node" name="{ns}[filter][]"
+                    value="{facet.name}:{node.uriValue}"
+                    aria-pressed="{f:if(condition: node.selected, then: 'true', else: 'false')}">
+                <span class="facet-option-label"><f:cObject typoscriptObjectPath="lib.tx_solr.pagetitle">{node.label}</f:cObject></span>
+                <span class="facet-result-count badge text-bg-secondary">{node.documentCount}</span>
+            </button>
+            <f:if condition="{node.childNodes}">
+                <ul class="list-unstyled latch-hierarchy-children">
+                    <f:render section="Tree" arguments="{nodes: node.childNodes, facet: facet, ns: ns}"/>
+                </ul>
+            </f:if>
+        </li>
+    </f:for>
+</f:section>
+
+<f:render partial="Latch/Facet" arguments="{facet: facet, state: state}" contentAs="body">
+    <form method="post" class="latch-facet-form" data-latch-facet="{facet.name}" data-latch-facet-type="rootline">
+        <f:render partial="Latch/State" arguments="{state: state, ns: ns, excludeFacet: facet.name}"/>
+        <ul class="list-unstyled latch-hierarchy-tree">
+            <f:render section="Tree" arguments="{nodes: facet.childNodes, facet: facet, ns: ns}"/>
+        </ul>
+    </form>
+</f:render>
+
+</html>

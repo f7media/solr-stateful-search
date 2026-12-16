@@ -1,0 +1,3 @@
+plugin.tx_solrstatefulsearch.rendering.enable = 1
+plugin.tx_solrstatefulsearch.settings.legacyArguments.guard = 1
+plugin.tx_solrstatefulsearch.settings.freeText.mode = suggest

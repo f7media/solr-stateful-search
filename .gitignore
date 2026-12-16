@@ -1,0 +1,16 @@
+/.Build/
+/var/
+/.php-cs-fixer.cache
+/Build/reports/tmp/
+/Build/fixture/data/
+/config/
+/composer.lock
+/Build/node_modules/
+/tailor-version-artefact/
+/Documentation-GENERATED-temp/
+/Build/bench/out/
+/Build/bench/states-*.json
+/Build/bench/facets-*.json
+# Local working notes, not part of the public repository.
+/planning/
+/HANDOFF.md

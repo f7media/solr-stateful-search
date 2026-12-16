@@ -1,0 +1,71 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      xmlns:latch="http://typo3.org/ns/F7Media/SolrStatefulSearch/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Overrides EXT:solr 14's Facets/RangeNumeric partial. Vendor renders a two-thumb JS slider
+    fed by two `<input type="range">` whose `min`/`max` are `facet.range.startInResponse` /
+    `endInResponse` — EXT:solr's configured `start`/`end`, which are placeholders the deployer
+    rarely tunes to the real data (see `latch:fieldStats`'s docblock).
+
+    Here: two plain `<input type="number">`, real index bounds from `latch:fieldStats(field:
+    facet.field)` rather than the facet's configured (and often wrong) start/end. The two numbers
+    are posted separately as `latch_range_from`/`latch_range_to` and composed into the
+    `<facetName>:<from>-<to>` filter by `RangeArgumentNormalizer`, which also needs the index
+    bounds (as `latch_range_min`/`latch_range_max`, hidden fields) to close a range a visitor leaves
+    open on one side — see that class's docblock for why a half-open numeric range cannot be
+    encoded any other way.
+
+    The submit button stays visible (H13): a range has no single "obviously final" input to
+    auto-submit on change the way a select does, so a script-driven auto-submit would either fire
+    on every keystroke or need debouncing either way JavaScript owns the enhancement, not the
+    only way to apply the range.
+
+    `startRequested`/`endRequested` come back as `0.0`, not `null`, when nothing was requested
+    (`NumericRangeFacetParser::parseRequestValue()`), so a plain output would show a misleading "0"
+    on an untouched range. The `f:if` truthy check below is vendor's own way of telling "unset"
+    from "requested" for this facet (its slider partial does the same to fall back to the response
+    bound) it inherits the same inability to tell "unset" from "an intentionally requested 0".
+</f:comment>
+
+<f:variable name="stats">{latch:fieldStats(field: facet.field)}</f:variable>
+<f:variable name="fromId">latch-{state.pluginId}-{facet.name}-from</f:variable>
+<f:variable name="toId">latch-{state.pluginId}-{facet.name}-to</f:variable>
+
+<f:render partial="Latch/Facet" arguments="{facet: facet, state: state}" contentAs="body">
+    <form method="post" class="latch-range-form" data-latch-facet="{facet.name}" data-latch-facet-type="rangeNumeric">
+        <f:render partial="Latch/State" arguments="{state: state, ns: ns, excludeFacet: facet.name}"/>
+        <input type="hidden" name="latch_range_facet" value="{facet.name}"/>
+        <input type="hidden" name="latch_range_min" value="{stats.min}"/>
+        <input type="hidden" name="latch_range_max" value="{stats.max}"/>
+        <fieldset>
+            <legend class="latch-visually-hidden">{facet.label}</legend>
+            <div class="row g-2">
+                <div class="col-sm-6">
+                    <label for="{fromId}" class="form-label">
+                        <f:translate key="range.from" extensionName="SolrStatefulSearch">From</f:translate>
+                    </label>
+                    <input type="number" class="form-control" id="{fromId}" name="latch_range_from"
+                           min="{stats.min}" max="{stats.max}"
+                           value="{f:if(condition: facet.range.startRequested, then: facet.range.startRequested, else: '')}"/>
+                </div>
+                <div class="col-sm-6">
+                    <label for="{toId}" class="form-label">
+                        <f:translate key="range.to" extensionName="SolrStatefulSearch">To</f:translate>
+                    </label>
+                    <input type="number" class="form-control" id="{toId}" name="latch_range_to"
+                           min="{stats.min}" max="{stats.max}"
+                           value="{f:if(condition: facet.range.endRequested, then: facet.range.endRequested, else: '')}"/>
+                </div>
+            </div>
+        </fieldset>
+        <div class="latch-apply-row mt-2">
+            <button type="submit" class="btn btn-secondary btn-sm latch-apply">
+                <f:translate key="facet.apply" extensionName="SolrStatefulSearch">Apply filters</f:translate>
+            </button>
+        </div>
+    </form>
+</f:render>
+
+</html>

@@ -1,0 +1,23 @@
+# Solr for the dev instance, from EXT:solr's own image so core configuration and schema
+# match the installed EXT:solr release exactly. Bump the tag together with the composer
+# constraint on apache-solr-for-typo3/solr.
+services:
+  solr:
+    container_name: ddev-${DDEV_SITENAME}-solr
+    image: typo3solr/ext-solr:14.0.2
+    restart: "no"
+    expose:
+      - "8983"
+    labels:
+      com.ddev.site-name: ${DDEV_SITENAME}
+      com.ddev.approot: ${DDEV_APPROOT}
+    environment:
+      - VIRTUAL_HOST=${DDEV_HOSTNAME}
+      - HTTP_EXPOSE=8983:8983
+      - HTTPS_EXPOSE=8984:8983
+    volumes:
+      - solr-data:/var/solr
+      - ".:/mnt/ddev_config"
+volumes:
+  solr-data:
+    name: ${DDEV_SITENAME}-solr-data

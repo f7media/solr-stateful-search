@@ -1,0 +1,17 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      xmlns:s="http://typo3.org/ns/ApacheSolrForTypo3/Solr/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Overrides EXT:solr 14's Partials/Debug/Explain.html so the name resolves at this rootPath too
+    (VendorCounterpartTest requires a file at every vendor relative path). Copied verbatim: it only
+    renders `s:debug.documentScoreAnalyzer` for a single document, carries no `href` or state, and
+    is EXT:solr's own debug/relevance-explain tooling (gated by EXT:solr's own debug settings, not
+    by anything this extension controls), so there is nothing here for the POST/no-JS conversion to
+    do.
+</f:comment>
+
+<f:section name="Explain"><s:debug.documentScoreAnalyzer document="{document}"/></f:section>
+
+</html>

@@ -1,0 +1,44 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Overrides EXT:solr 14's Result/FacetsActive partial. Vendor renders one `<a href>` per active
+    filter plus a "remove all" link; here each is a form that posts the state without that filter,
+    so removing a filter keeps the query and the sorting.
+
+    Each chip's accessible name says what it does ("Remove filter: Language: en"); the visible text
+    stays vendor's "Language: en". "Remove all" posts only the plugin field and the query, which is
+    the empty state — a POST the cache and admission handle like any other.
+
+    `<h2>`, not a paragraph: the active filters are a section of their own, a peer of the results.
+</f:comment>
+
+<f:section name="FacetsActive">
+    <f:if condition="{state.activeFilters -> f:count()}">
+        <div id="tx-solr-facets-in-use" class="d-flex flex-wrap gap-2 align-items-center">
+            <h2 class="h6 mb-0"><f:translate key="faceting_resultsNarrowedBy" extensionName="solr">Narrowed by</f:translate>:</h2>
+            <f:for each="{state.activeFilters}" as="active">
+                <f:variable name="chip">{active.facetLabel}: {active.label}</f:variable>
+                <form method="post" class="latch-remove-form" data-latch-remove="{active.flat}">
+                    <f:render partial="Latch/State" arguments="{state: state, ns: ns, excludeFlat: active.flat}"/>
+                    <button type="submit" class="facet remove-facet-option btn btn-light btn-sm"
+                            aria-label="{f:translate(key: 'facet.remove', arguments: {0: chip}, extensionName: 'SolrStatefulSearch')}">
+                        {active.facetLabel}: {active.label} <span aria-hidden="true">×</span>
+                    </button>
+                </form>
+            </f:for>
+            <form method="post" class="latch-remove-form" data-latch-remove-all="1">
+                <input type="hidden" name="latch_plugin" value="{state.pluginId}"/>
+                <f:if condition="{state.q}">
+                    <input type="hidden" name="{ns}[q]" value="{state.q}"/>
+                </f:if>
+                <button type="submit" class="btn btn-dark btn-sm">
+                    <f:translate key="faceting_removeAllFilters" extensionName="solr">Remove all filters</f:translate>
+                </button>
+            </form>
+        </div>
+    </f:if>
+</f:section>
+
+</html>

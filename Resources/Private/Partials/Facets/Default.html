@@ -1,0 +1,17 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Overrides EXT:solr 14's Facets/Default partial: the fallback rendered when a facet's
+    `partialName` resolves to nothing this extension (or a project on top of it) knows. Vendor's
+    plain fallback message carries no link and needs no POST conversion; it is kept verbatim, only
+    moved inside the `Latch/Facet` disclosure shell so an unknown facet type still renders as a
+    normal, openable facet panel instead of a bare paragraph breaking the facet list's rhythm.
+</f:comment>
+
+<f:render partial="Latch/Facet" arguments="{facet: facet, state: state}" contentAs="body">
+    <em>Unknown facet type for {facet.name}</em>
+</f:render>
+
+</html>

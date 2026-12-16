@@ -1,0 +1,17 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Overrides EXT:solr 14's Templates/Search/Form.html (the `solr_pi_search` plugin), so the plugin
+    renders this extension's form partial with its variables rather than a vendor template that
+    loads vendor suggest scripts.
+</f:comment>
+
+<f:layout name="Fullwidth"/>
+
+<f:section name="content">
+    <f:render partial="Search/Form" section="Form" arguments="{search: search, additionalFilters: additionalFilters, pluginNamespace: pluginNamespace, additionalVariables: additionalVariables, q: q}"/>
+</f:section>
+
+</html>

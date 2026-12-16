@@ -1,0 +1,14 @@
+includes:
+    - ../../.Build/vendor/saschaegerer/phpstan-typo3/extension.neon
+    - ../../.Build/vendor/phpstan/phpstan-phpunit/extension.neon
+    - ../../.Build/vendor/phpstan/phpstan-phpunit/rules.neon
+
+parameters:
+    level: 8
+    paths:
+        - ../../Classes
+        - ../../Tests
+        - ../../Configuration
+        - ../../ext_localconf.php
+        - ../../Build/fixture/latch_fixture/Classes
+    tmpDir: ../../.Build/phpstan
