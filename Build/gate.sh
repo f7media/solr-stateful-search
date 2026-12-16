@@ -187,7 +187,14 @@ check_package() {
 # TYPO3's extension scanner over Classes/, Configuration/ and ext_*.php: no strong match (weak,
 # name-based matches are listed; see the script's docblock for the reviewed ones).
 check_scanner() {
-    run php Build/scripts/extension-scan.php | tail -1
+    local output status=0
+    output="$(run php Build/scripts/extension-scan.php 2>&1)" || status=$?
+    # The weak matches are reviewed (see the script's docblock): show them only with a failure.
+    if [[ $status -ne 0 ]]; then
+        echo "$output"
+        return 1
+    fi
+    tail -1 <<<"$output"
 }
 
 # Every wire name in Protocol, the templates and the client sources is in the Reference chapter.

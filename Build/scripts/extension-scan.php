@@ -8,7 +8,8 @@ declare(strict_types=1);
  * The core ships the scanner only as an Install Tool action. This runs the same pipeline the
  * action runs per file — PHP parser, name resolution, the core's matchers with their configuration
  * — over this extension's PHP code. The matcher list is read from the Install Tool controller
- * itself, so the check follows the installed TYPO3 version.
+ * (or, in newer 14.3 releases, the matcher registry), so the check follows the installed TYPO3
+ * version.
  *
  * Exits non-zero on a **strong** match (the scanner is certain). **Weak** matches are name-based
  * guesses without type information — the Install Tool shows them as "possibly affected" — and
@@ -35,16 +36,25 @@ use PhpParser\PhpVersion;
 use TYPO3\CMS\Core\Core\Bootstrap;
 use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
 use TYPO3\CMS\Install\Controller\UpgradeController;
-use TYPO3\CMS\Install\ExtensionScanner\Php\CodeStatistics;
-use TYPO3\CMS\Install\ExtensionScanner\Php\GeneratorClassesResolver;
 use TYPO3\CMS\Install\ExtensionScanner\Php\MatcherFactory;
+use TYPO3\CMS\Install\ExtensionScanner\Php\MatcherRegistry;
 
 $root = dirname(__DIR__, 2);
 $classLoader = require $root . '/.Build/vendor/autoload.php';
 SystemEnvironmentBuilder::run(0, SystemEnvironmentBuilder::REQUESTTYPE_CLI);
 Bootstrap::init($classLoader);
 
-$matcherConfiguration = (new ReflectionClass(UpgradeController::class))->getDefaultProperties()['matchers'];
+// The scanner is internal to EXT:install and moved within 14.3: newer patch releases keep the
+// matcher list in a registry and the two helper visitors in a namespace of their own.
+if (class_exists(MatcherRegistry::class)) {
+    $matcherConfiguration = (new MatcherRegistry())->getMatcherConfigurations();
+    $visitors = 'TYPO3\\CMS\\Install\\ExtensionScanner\\Php\\Visitor\\';
+} else {
+    $matcherConfiguration = (new ReflectionClass(UpgradeController::class))->getDefaultProperties()['matchers'];
+    $visitors = 'TYPO3\\CMS\\Install\\ExtensionScanner\\Php\\';
+}
+$generatorClassesResolver = $visitors . 'GeneratorClassesResolver';
+$codeStatistics = $visitors . 'CodeStatistics';
 $parser = (new ParserFactory())->createForVersion(PhpVersion::fromComponents(8, 4));
 
 $files = [];
@@ -65,8 +75,8 @@ foreach ($files as $path) {
     $statements = (new NodeTraverser(new NameResolver()))->traverse($parser->parse((string)file_get_contents($path)) ?? []);
 
     $traverser = new NodeTraverser();
-    $traverser->addVisitor(new GeneratorClassesResolver());
-    $traverser->addVisitor(new CodeStatistics());
+    $traverser->addVisitor(new $generatorClassesResolver());
+    $traverser->addVisitor(new $codeStatistics());
     $matchers = (new MatcherFactory())->createAll($matcherConfiguration);
     foreach ($matchers as $matcher) {
         $traverser->addVisitor($matcher);
